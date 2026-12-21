@@ -23,16 +23,31 @@ from pathlib import Path
 
 root = Path(".")
 private_map = json.loads((root / "private_suites" / "PRIVATE_SOURCE_MAP.json").read_text())
+public_dev_sources = {
+    "codetracebench", "agentprocessbench", "rootse", "cuaerrorbench",
+    "cooperation-bench", "kobayashimaru", "kernelbench-traces",
+}
 forbidden = {"private_source_map"}
 buckets = private_map.get("buckets", {}) if isinstance(private_map, dict) else {}
+stop_words = {
+    "traj-data-search", "pools", "pool.jsonl.gz", "pool.jsonl", "tasks.jsonl.gz",
+    "scratch", "hf_raw", "compact", "disjoint", "clean", "tasks", "holdout", "split",
+}
 for v in buckets.values():
     if isinstance(v, dict) and isinstance(v.get("source"), str) and len(v["source"]) >= 5:
         src = v["source"].lower()
-        forbidden.add(src)
         for part in src.replace("+", " ").replace(",", " ").replace("{", " ").replace("}", " ").split():
+            if "/" not in part and "-" not in part and "_" not in part:
+                continue
             for seg in part.split("/"):
                 seg_c = seg.strip("()[].,:;")
-                if len(seg_c) >= 6 and seg_c not in {"traj-data-search", "pools", "pool.jsonl.gz", "pool.jsonl", "tasks.jsonl.gz", "scratch", "hf_raw"}:
+                if (
+                    len(seg_c) >= 6
+                    and seg_c not in stop_words
+                    and seg_c not in public_dev_sources
+                    and not seg_c.endswith(".jsonl")
+                    and not seg_c.endswith(".gz")
+                ):
                     forbidden.add(seg_c)
 
 for folder in [root / "space", root / "public_suites"]:

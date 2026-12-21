@@ -5,7 +5,7 @@ colorFrom: indigo
 colorTo: slate
 sdk: static
 header: mini
-short_description: Three-track benchmark for AI agent trajectory analysis: Decision Models, Fixed-Harness LLMs, and Open Agents
+short_description: "Three-track benchmark for AI agent trajectory analysis"
 thumbnail: https://huggingface.co/spaces/evolving-machines/trajectory-analysis-index/resolve/main/og.png
 ---
 
