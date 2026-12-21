@@ -16,7 +16,7 @@ pretty_name: Trajectory Analysis Index v0.1 — Public Dev Suite
 
 # Trajectory Analysis Index v0.1 — Public Dev Suite (`public_dev`)
 
-> **Benchmark Weighting Notice:** `public_dev` carries **0% weight** in the official Trajectory Analysis Index v0.1 leaderboard score (`Full Score = 0.60 * Private_Same_Domain + 0.40 * Private_Unseen_Domain`). It is released openly for adapter development, prompt/harness prototyping, and local sanity checks.
+> **Benchmark Weighting Notice:** `public_dev` carries **0% weight** in the official Trajectory Analysis Index v0.1 leaderboard score (`TAI Full = 0.75 * Core + 0.25 * Long-Horizon`, where `Core = 0.60 * Private_Same_Domain + 0.40 * Private_Unseen_Domain`). It is released openly for adapter development, prompt/harness prototyping, and local sanity checks.
 
 ## Summary
 
@@ -61,7 +61,7 @@ All trajectories in `public_dev` originate exclusively from permissive open-sour
 
 ## Data Hygiene & Anti-Leakage Guarantees
 
-1. **Zero canary strings:** All benchmark canary lines and GUIDs are scrubbed and audited.
+1. **No benchmark canaries:** Benchmark canary lines and GUIDs are scrubbed and audited. Some Kobayashi-Maru runs still show a `_canary` key in a decoy file the agent opened; that file is part of the task.
 2. **Zero hidden solutions or label leaks:** Hidden tests, reference solutions (`solution.sh`, `gold.patch`), rubrics, `result.reward`, and `verifier_stdout` are removed from all trajectories.
 3. **Zero overlap with private suites:** Disjoint task splits enforced at build time and verified by automated `LEAK_AUDIT.json` across `request_id`, `group_id`, and instruction fingerprints.
 4. **Zero silent truncation:** Every trajectory fits cleanly under `28,000` tokens in canonical rendering.

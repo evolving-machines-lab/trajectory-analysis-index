@@ -35,7 +35,7 @@ To resist overfitting and benchmark contamination, TAI v0.1 separates evaluation
 Headline ranking uses Decision Index v0.4 methodology:
 - **Chance-Normalized Skill:** Every question type (`noul` balanced accuracy, `choice` macro-F1/accuracy, `locate_step` `found±3` + exact step, `score` Brier skill `1 - 4·Brier`) is normalized so random chance = `0` and perfect performance = `100`. Missing or failed predictions receive `0.0` (strict coverage penalty).
 - **Stock-Model Linear Equating:** Private split scores are linearly equated onto the Public Dev scale using untuned stock anchor models when at least two anchors are present (direct fallback otherwise).
-- **Headline Formula:** `Full Score = 0.60 * Private_Same_Equated + 0.40 * Private_Unseen_Equated` (Public Dev weight = `0%`).
+- **Headline Formula:** `Core = 0.60 * Private_Same_Equated + 0.40 * Private_Unseen_Equated` (Public Dev weight = `0%`), and `TAI Full = 0.75 * Core + 0.25 * Long_Horizon`. Systems without a Long-Horizon score are shown Core-only and unranked.
 - **Breadth:** Geometric mean across all five pillars.
 - **Calibration:** 10-bin reliability curve reporting Expected Calibration Error (`ECE`) and `Brier` score.
 - **Uncertainty & Tie Groups:** 2,000-resample cluster bootstrap over `group_id` produces 95% confidence intervals and automatic `tie_group` rankings.

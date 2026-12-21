@@ -173,7 +173,9 @@ function buildParetoSvg(systems) {
 }
 
 function buildOgHtml(data) {
-  const systems = [...(data.systems || [])].sort((a, b) => (b.scores?.full || 0) - (a.scores?.full || 0));
+  // Same order as the board: systems without a Long-Horizon score come last, unranked.
+  const coreOnly = (s) => s.scores?.blend === 'core_only';
+  const systems = [...(data.systems || [])].sort((a, b) => coreOnly(a) - coreOnly(b) || (b.scores?.full || 0) - (a.scores?.full || 0));
   const top5 = systems.slice(0, 5);
   const leader = systems[0];
   const privCount = (data.suite?.private_same?.trajectories || 0) + (data.suite?.private_unseen?.trajectories || 0);
@@ -184,13 +186,12 @@ function buildOgHtml(data) {
     .map((s, i) => {
       const score = s.scores?.full ?? 0;
       const col = trackColor(s.track);
-      const t1 = (s.scores?.tie_group || 5) === 1;
       return `
       <tr>
-        <td class="rank">#${i + 1} <span class="tp ${t1 ? 't1' : ''}">T${s.scores?.tie_group || i + 1}</span></td>
+        <td class="rank">${coreOnly(s) ? '—' : '#' + (i + 1)}</td>
         <td>
           <div class="sname">${esc(shortName(s.name, 26))}</div>
-          <div class="sorg">${esc(s.org)}</div>
+          <div class="sorg">${esc(s.org)}${coreOnly(s) ? ' · Core only' : ''}</div>
         </td>
         <td><span class="tbadge" style="background:${trackSoft(s.track)};color:${col};border-color:${col}">${esc(s.track)}</span></td>
         <td class="num">
@@ -351,8 +352,8 @@ function buildOgHtml(data) {
     <div class="grid">
       <div class="card">
         <div class="card-head">
-          <span>Core Leaderboard (≤128K · 5 Pillars)</span>
-          <span class="pill">60% Same · 40% Unseen</span>
+          <span>TAI Full Leaderboard</span>
+          <span class="pill">75% Core · 25% Long-Horizon</span>
         </div>
         <div class="card-body">
           <table>
