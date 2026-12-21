@@ -1981,3 +1981,16 @@ tr.drawer-row td {
     height: 40px;
   }
 }
+
+/* Evolving Machines credit */
+.em-logo { display: inline-block; width: 30px; height: 12px; background: currentColor;
+  -webkit-mask: url(./assets/em-mark.png) center / contain no-repeat; mask: url(./assets/em-mark.png) center / contain no-repeat; vertical-align: -1px; }
+.em-logo-sm { width: 24px; height: 10px; margin: 0 5px 0 4px; }
+.em-credit { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 0; font-size: 13px; color: var(--ink-muted); }
+.em-credit-link { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-muted); text-decoration: none; }
+.em-credit-link strong, .em-credit-link:hover { color: var(--ink); }
+.em-credit-link:hover strong { text-decoration: underline; }
+.footer-credit .em-credit-link { gap: 0; font-weight: 600; }
+.em-soon { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 6px;
+  border: 1.5px solid var(--border); background: var(--yellow-soft); color: var(--ink); text-decoration: none; }
+.em-soon:hover { background: var(--yellow); }

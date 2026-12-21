@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-21T10:56:09Z",
+  "generated_utc": "2026-12-21T20:00:57Z",
   "edition": {
     "id": "v0.1",
     "label": "Trajectory Analysis Index 0.1",
@@ -86,21 +86,21 @@
         "method": "stock_mean_shift",
         "n_anchors": 6,
         "slope": 1.0,
-        "intercept": -1.045332,
+        "intercept": 2.484994,
         "mu_pub": 46.1843,
-        "mu_priv": 47.2297,
+        "mu_priv": 43.6993,
         "sd_pub": 8.3806,
-        "sd_priv": 3.4051
+        "sd_priv": 3.826
       },
       "private_unseen": {
         "method": "stock_mean_shift",
         "n_anchors": 6,
         "slope": 1.0,
-        "intercept": 14.460849,
+        "intercept": 14.736214,
         "mu_pub": 46.1843,
-        "mu_priv": 31.7235,
+        "mu_priv": 31.4481,
         "sd_pub": 8.3806,
-        "sd_priv": 3.919
+        "sd_priv": 3.3664
       },
       "anchor_ids": [
         "deepseek-v4.1-flash",
@@ -120,14 +120,14 @@
       "sha256": "436da8a4ac66578ea99aa1462a4cc6e5a0824ab49fcc803e3503e201791fe0eb"
     },
     "private_same": {
-      "trajectories": 240,
-      "questions": 563,
-      "sha256": "247094dcf42d25765ebec8cd5798d038ff759d68eaff3728ca7a131710eeb2ae"
+      "trajectories": 434,
+      "questions": 929,
+      "sha256": "9f41ba21de355f5538ea193856738b1fe11b5f5c29613671a92455d068117eae"
     },
     "private_unseen": {
-      "trajectories": 200,
-      "questions": 518,
-      "sha256": "2a332ce7bd2701ccb625f63bec0620558e3d1e02bda3dbdb873b21f9f5b241d6"
+      "trajectories": 230,
+      "questions": 556,
+      "sha256": "e86a50c766a6d4721c97095d65fc59a6da6d395b277258fcbc695867789d9385"
     },
     "long_horizon": {
       "trajectories": 136,
