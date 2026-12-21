@@ -165,8 +165,8 @@
                 <span class="head-badge" id="pareto-count-note">—</span>
               </h2>
               <div class="seg-group" role="group" aria-label="Pareto X-Axis">
-                <button class="seg-btn active" type="button" data-x-axis="fpr">FPR + $</button>
-                <button class="seg-btn" type="button" data-x-axis="cost">$/100</button>
+                <button class="seg-btn active" type="button" data-x-axis="cost">Score + $</button>
+                <button class="seg-btn" type="button" data-x-axis="fpr">FPR + $</button>
                 <button class="seg-btn" type="button" data-x-axis="latency">Latency</button>
                 <button class="seg-btn" type="button" data-x-axis="ece">ECE</button>
               </div>
@@ -394,7 +394,7 @@
         isSample: false,
         view: 'all',        // 'all' | 'A' | 'B' | 'C' | 'long'
         suite: 'full',      // 'full' | 'rl' | 'general' (core views only)
-        coreXAxis: 'fpr',   // 'fpr' (score x FPR, bubble = cost) | 'cost' | 'latency' | 'ece'
+        coreXAxis: 'cost',  // 'cost' | 'fpr' (score x FPR, bubble = cost) | 'latency' | 'ece'
         lhXAxis: 'fpr',     // 'fpr' (score x FPR, bubble = cost) | 'cost'
         lhSliceMetric: 'bal_acc', // 'bal_acc' | 'auroc' | 'found_pm3'
         openWeightsOnly: false,
@@ -836,11 +836,10 @@
             labelTargets.push(best);
           }
         });
-        if (pts.length <= 5) {
-          pts.forEach(function (p) {
-            if (!labelTargets.some(function (t) { return t.id === p.id; })) labelTargets.push(p);
-          });
-        }
+        // Then everyone else, best score first, wherever a free slot is left
+        pts.slice().sort(function (a, b) { return b.y - a.y; }).forEach(function (p) {
+          if (!labelTargets.some(function (t) { return t.id === p.id; })) labelTargets.push(p);
+        });
         var placedBoxes = pts.map(function (p) {
           var px = xScale(p.x), py = yScale(p.y);
           return { x1: px - 10, x2: px + 10, y1: py - 10, y2: py + 10 };
@@ -879,7 +878,16 @@
             var bx2 = c.anchor === 'end' ? tx : (c.anchor === 'middle' ? tx + approxW / 2 : tx + approxW);
             var box = { x1: bx1, x2: bx2, y1: ty - 12, y2: ty + 4 };
             var inBounds = box.x1 >= pad.left + 2 && box.x2 <= W - pad.right - 2 && box.y1 >= pad.top - 2 && box.y2 <= pad.top + plotH - 2;
-            var clash = placedBoxes.some(function (b) {
+            var onLine = frontier.some(function (f, fi) {
+              if (!fi) return false;
+              var fa = frontier[fi - 1], ax = xScale(fa.x), ay = yScale(fa.y), bx = xScale(f.x), by = yScale(f.y);
+              for (var t = 0; t <= 1; t += 0.02) {
+                var lx = ax + (bx - ax) * t, ly = ay + (by - ay) * t;
+                if (lx > box.x1 && lx < box.x2 && ly > box.y1 && ly < box.y2) return true;
+              }
+              return false;
+            });
+            var clash = onLine || placedBoxes.some(function (b) {
               return !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2);
             });
             if (inBounds && !clash) {
@@ -974,9 +982,12 @@
           return 4.5 + t * 10;
         };
 
-        // Quadrants split at the middle of each axis; the top right is tinted as the best area.
+        // A soft blue glow marks the best corner. It has no edge, so it is not read as a cutoff.
         var qx = pad.left + plotW / 2, qy = pad.top + plotH / 2, qr = W - pad.right, qb = pad.top + plotH;
-        var parts = ['<rect class="quad-best" x="' + qx + '" y="' + pad.top + '" width="' + plotW / 2 + '" height="' + plotH / 2 + '" />'];
+        var parts = [
+          '<defs><radialGradient id="' + opts.svgId + '-best" cx="1" cy="0" r="1"><stop offset="0" class="best-stop" stop-opacity="0.34" /><stop offset="0.45" class="best-stop" stop-opacity="0.15" /><stop offset="1" class="best-stop" stop-opacity="0" /></radialGradient></defs>',
+          '<rect x="' + pad.left + '" y="' + pad.top + '" width="' + plotW + '" height="' + plotH + '" fill="url(#' + opts.svgId + '-best)" />'
+        ];
         var sStep = (sHi - sLo) > 30 ? 10 : ((sHi - sLo) > 12 ? 5 : 2);
         for (var sv = Math.ceil(sLo / sStep) * sStep; sv <= Math.min(100, sHi); sv += sStep) {
           var gy = Y(sv).toFixed(1);
@@ -1029,13 +1040,12 @@
           boxes.push({ x1: pad.left, x2: kx + opts.costUnit.length * 6.6, y1: ky - 16, y2: ky + 16 });
         }
 
-        parts.push('<path d="M ' + qx + ' ' + pad.top + ' V ' + qb + ' M ' + pad.left + ' ' + qy + ' H ' + qr + '" class="quad-line" />');
-        // Each quadrant name takes the first of its corners that no bubble covers.
+        // Each corner name takes the first of its corners that no bubble covers.
         [
           ['BEST', 'quad-label quad-label-best', [[qr - 6, pad.top + 13, 'end'], [qx + 6, pad.top + 13, 'start'], [qr - 6, qy - 6, 'end'], [qx + 6, qy - 6, 'start']]],
           ['STRONG, NOISY', 'quad-label', [[pad.left + 7, pad.top + 13, 'start'], [pad.left + 7, qy - 6, 'start'], [qx - 6, pad.top + 13, 'end']]],
           ['QUIET, WEAK', 'quad-label', [[qr - 6, qb - 7, 'end'], [qx + 6, qb - 7, 'start'], [qr - 6, qy + 13, 'end'], [qx + 6, qy + 13, 'start']]],
-          ['NOISY, WEAK', 'quad-label', [[pad.left + 7, qy + 13, 'start'], [qx - 6, qy + 13, 'end'], [pad.left + 7, qb - 42, 'start']]]
+          ['NOISY, WEAK', 'quad-label', [[pad.left + 7, qb - 40, 'start'], [pad.left + 7, qy + 13, 'start'], [qx - 6, qy + 13, 'end']]]
         ].forEach(function (q) {
           var w = q[0].length * 6.4;
           q[2].some(function (c) {

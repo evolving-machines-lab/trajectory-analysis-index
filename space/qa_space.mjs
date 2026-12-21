@@ -171,7 +171,7 @@ async function main() {
     checks.push('category-tabs: OK (All, Decision Models, LLMs, Agents)');
 
     // 3. Pareto X-axis toggle + hover tooltip
-    for (const ax of ['latency', 'ece', 'cost', 'fpr']) {
+    for (const ax of ['fpr', 'latency', 'ece', 'cost']) {
       await page.click(`[data-x-axis="${ax}"]`);
       const ptsCount = await page.locator('#core-pareto-svg circle.pareto-point').count();
       if (ptsCount < 3) throw new Error(`Pareto X-axis ${ax} rendered <3 points`);
