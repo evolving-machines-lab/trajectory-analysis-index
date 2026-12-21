@@ -171,7 +171,7 @@ async function main() {
     checks.push('category-tabs: OK (All, Decision Models, LLMs, Agents)');
 
     // 3. Pareto X-axis toggle + hover tooltip
-    for (const ax of ['latency', 'ece', 'cost']) {
+    for (const ax of ['latency', 'ece', 'cost', 'fpr']) {
       await page.click(`[data-x-axis="${ax}"]`);
       const ptsCount = await page.locator('#core-pareto-svg circle.pareto-point').count();
       if (ptsCount < 3) throw new Error(`Pareto X-axis ${ax} rendered <3 points`);
@@ -180,7 +180,7 @@ async function main() {
     const ttVisible = await page.locator('#core-pareto-tooltip').evaluate((el) => el.classList.contains('visible'));
     await page.locator('#core-pareto-svg circle.pareto-point').first().dispatchEvent('mouseleave');
     if (!ttVisible) throw new Error('Pareto tooltip did not become visible on hover');
-    checks.push('pareto-axes-and-tooltip: OK (cost/latency/ece + hover tooltip)');
+    checks.push('pareto-axes-and-tooltip: OK (fpr/cost/latency/ece + hover tooltip)');
 
     // 4. Expand a row drawer (edith-1.1 or first row)
     const targetRow = (await page.locator('#row-edith-1\\.1').count())

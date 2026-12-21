@@ -165,7 +165,8 @@
                 <span class="head-badge" id="pareto-count-note">—</span>
               </h2>
               <div class="seg-group" role="group" aria-label="Pareto X-Axis">
-                <button class="seg-btn active" type="button" data-x-axis="cost">$/100</button>
+                <button class="seg-btn active" type="button" data-x-axis="fpr">FPR + $</button>
+                <button class="seg-btn" type="button" data-x-axis="cost">$/100</button>
                 <button class="seg-btn" type="button" data-x-axis="latency">Latency</button>
                 <button class="seg-btn" type="button" data-x-axis="ece">ECE</button>
               </div>
@@ -178,7 +179,7 @@
                   <span class="legend-item"><span class="legend-swatch round" style="background:var(--track-c)"></span>Agent</span>
                   <span class="legend-item"><span class="legend-dash"></span>Frontier</span>
                 </div>
-                <span class="mono" style="font-size:10.5px">↖ Upper-left wins</span>
+                <span class="mono" id="core-pareto-hint" style="font-size:10.5px"></span>
               </div>
               <div class="svg-wrap" id="core-pareto-wrap">
                 <svg id="core-pareto-svg" class="chart-svg" viewBox="0 0 640 300" role="img" aria-label="Core Pareto frontier scatter plot"></svg>
@@ -266,8 +267,8 @@
                 <span class="head-badge" id="lh-pareto-note">—</span>
               </h2>
               <div class="seg-group" role="group" aria-label="Long-Horizon Pareto X-Axis">
-                <button class="seg-btn active" type="button" data-lh-x="cost">$/trace</button>
-                <button class="seg-btn" type="button" data-lh-x="fpr">FPR %</button>
+                <button class="seg-btn active" type="button" data-lh-x="fpr">FPR + $</button>
+                <button class="seg-btn" type="button" data-lh-x="cost">$/trace</button>
               </div>
             </div>
             <div class="chart-body">
@@ -278,7 +279,7 @@
                   <span class="legend-item"><span class="legend-swatch round" style="background:var(--track-c)"></span>Agent</span>
                   <span class="legend-item"><span class="legend-dash"></span>Frontier</span>
                 </div>
-                <span class="mono" style="font-size:10.5px">128K–2.5M tokens</span>
+                <span class="mono" id="lh-pareto-hint" style="font-size:10.5px"></span>
               </div>
               <div class="svg-wrap" id="lh-pareto-wrap">
                 <svg id="lh-pareto-svg" class="chart-svg" viewBox="0 0 640 300" role="img" aria-label="Long-Horizon Pareto scatter plot"></svg>
@@ -393,8 +394,8 @@
         isSample: false,
         view: 'all',        // 'all' | 'A' | 'B' | 'C' | 'long'
         suite: 'full',      // 'full' | 'rl' | 'general' (core views only)
-        coreXAxis: 'cost',  // 'cost' | 'latency' | 'ece'
-        lhXAxis: 'cost',    // 'cost' | 'fpr'
+        coreXAxis: 'fpr',   // 'fpr' (score x FPR, bubble = cost) | 'cost' | 'latency' | 'ece'
+        lhXAxis: 'fpr',     // 'fpr' (score x FPR, bubble = cost) | 'cost'
         lhSliceMetric: 'bal_acc', // 'bal_acc' | 'auroc' | 'found_pm3'
         openWeightsOnly: false,
         searchQuery: '',
@@ -897,6 +898,10 @@
 
         svg.innerHTML = parts.join('');
 
+        wireChartPoints(svg, wrap, tooltip, pts, opts, W, H);
+      }
+
+      function wireChartPoints(svg, wrap, tooltip, pts, opts, W, H) {
         // Hover tooltip & click jump
         var ptMap = {};
         pts.forEach(function (p) { ptMap[p.id] = p; });
@@ -937,6 +942,126 @@
         });
       }
 
+      // Score (x) by false positive rate (y, 0% at the top); bubble size = cost. Top right is best.
+      function renderFprBubble(opts) {
+        var svg = document.getElementById(opts.svgId);
+        var wrap = document.getElementById(opts.wrapId);
+        var tooltip = document.getElementById(opts.tooltipId);
+        if (!svg || !wrap) return;
+        var W = 640, H = 300;
+        var pad = { top: 14, right: 16, bottom: 44, left: 56 };
+        var plotW = W - pad.left - pad.right, plotH = H - pad.top - pad.bottom;
+        var pts = opts.points.filter(function (p) { return p.x != null && p.fpr != null && Number.isFinite(p.x) && Number.isFinite(p.fpr); });
+        if (!pts.length) {
+          svg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" class="svg-axis-title">No plottable systems</text>';
+          return;
+        }
+        function ext(f) { var v = pts.map(f); return [Math.min.apply(null, v), Math.max.apply(null, v)]; }
+        var xe = ext(function (p) { return p.x; });
+        var span = Math.max(xe[1] - xe[0], 10);
+        var xLo = Math.max(0, xe[0] - span * 0.10), xHi = Math.min(104, xe[1] + span * 0.12);
+        var fMax = Math.max(ext(function (p) { return p.fpr; })[1], 5);
+        var fLo = -fMax * 0.13, fHi = fMax * 1.14;
+        var X = function (v) { return pad.left + ((v - xLo) / (xHi - xLo)) * plotW; };
+        var Y = function (v) { return pad.top + ((v - fLo) / (fHi - fLo)) * plotH; };
+
+        // Radius grows with log cost; free systems get the smallest bubble.
+        var costs = pts.map(function (p) { return p.cost; }).filter(function (c) { return c > 0; });
+        var cLo = Math.log10(Math.min.apply(null, costs)), cHi = Math.log10(Math.max.apply(null, costs));
+        var R = function (c) {
+          if (!(c > 0) || !costs.length) return 3.5;
+          var t = cHi > cLo ? (Math.log10(c) - cLo) / (cHi - cLo) : 0.5;
+          return 4.5 + t * 10;
+        };
+
+        var parts = [];
+        var fStep = fMax > 24 ? 10 : 5;
+        for (var f = 0; f <= fHi; f += fStep) {
+          var gy = Y(f).toFixed(1);
+          parts.push('<line x1="' + pad.left + '" y1="' + gy + '" x2="' + (W - pad.right) + '" y2="' + gy + '" stroke="' + (f === 0 ? 'var(--chart-axis)' : 'var(--chart-grid)') + '" stroke-width="' + (f === 0 ? 1.4 : 1) + '" />');
+          parts.push('<text x="' + (pad.left - 8) + '" y="' + (Y(f) + 3.5).toFixed(1) + '" text-anchor="end" class="svg-axis-text">' + f + '%</text>');
+        }
+        var xStep = (xHi - xLo) > 30 ? 10 : ((xHi - xLo) > 12 ? 5 : 2);
+        for (var x = Math.ceil(xLo / xStep) * xStep; x <= Math.min(100, xHi); x += xStep) {
+          var gx = X(x).toFixed(1);
+          parts.push('<line x1="' + gx + '" y1="' + pad.top + '" x2="' + gx + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3" />');
+          parts.push('<text x="' + gx + '" y="' + (pad.top + plotH + 17) + '" text-anchor="middle" class="svg-axis-text">' + x + '</text>');
+        }
+        parts.push('<line x1="' + pad.left + '" y1="' + (pad.top + plotH) + '" x2="' + (W - pad.right) + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-axis)" stroke-width="2" />');
+        parts.push('<line x1="' + pad.left + '" y1="' + pad.top + '" x2="' + pad.left + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-axis)" stroke-width="2" />');
+        parts.push('<text x="' + (pad.left + plotW / 2) + '" y="' + (H - 7) + '" text-anchor="middle" class="svg-axis-title">' + escHtml(opts.xTitle) + ' →</text>');
+        var my = pad.top + plotH / 2;
+        parts.push('<text x="14" y="' + my + '" text-anchor="middle" transform="rotate(-90 14 ' + my + ')" class="svg-axis-title">' + escHtml(opts.yTitle) + ' →</text>');
+
+        // Frontier: no other ranked system has both a higher score and a lower FPR.
+        var frontier = [], bestF = Infinity;
+        pts.filter(function (p) { return !p.unranked; }).sort(function (a, b) { return b.x - a.x || a.fpr - b.fpr; }).forEach(function (p) {
+          if (p.fpr < bestF) { frontier.push(p); bestF = p.fpr; }
+        });
+        var onF = {};
+        frontier.forEach(function (p) { onF[p.id] = true; });
+        if (frontier.length > 1) {
+          parts.push('<path d="' + frontier.map(function (p, i) { return (i ? 'L ' : 'M ') + X(p.x).toFixed(1) + ' ' + Y(p.fpr).toFixed(1); }).join(' ') + '" fill="none" stroke="var(--chart-frontier)" stroke-width="2" stroke-dasharray="6,4" />');
+        }
+        // Largest first, so small bubbles stay on top and hoverable.
+        pts.slice().sort(function (a, b) { return R(b.cost) - R(a.cost); }).forEach(function (p) {
+          parts.push('<circle class="pareto-point" data-id="' + escHtml(p.id) + '" cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.fpr).toFixed(1) + '" r="' + R(p.cost).toFixed(1) + '" fill="' + getTrackColor(p.track) + '" fill-opacity="' + (p.unranked ? 0.4 : 0.85) + '" stroke="var(--border)" stroke-width="2"' + (p.unranked ? ' stroke-dasharray="3,2"' : '') + ' />');
+        });
+
+        var boxes = pts.map(function (p) { var r = R(p.cost) + 1; return { x1: X(p.x) - r, x2: X(p.x) + r, y1: Y(p.fpr) - r, y2: Y(p.fpr) + r }; });
+
+        // Size key, bottom right (the worst corner to land in, so it stays clear): cheapest, middle and most expensive system.
+        if (costs.length > 2) {
+          var key = [cLo, (cLo + cHi) / 2, cHi].map(function (lc) {
+            var c = Math.pow(10, lc);
+            return { r: R(c), lab: '$' + (c < 0.01 ? c.toFixed(4) : c.toFixed(2)) };
+          });
+          var keyW = key.reduce(function (a, k) { return a + 2 * k.r + 12 + k.lab.length * 6.6; }, 0) + opts.costUnit.length * 6.6;
+          var kx = W - pad.right - keyW - 4, ky = pad.top + plotH - 20, kx0 = kx;
+          key.forEach(function (k) {
+            var kr = k.r, lab = k.lab;
+            parts.push('<circle cx="' + (kx + kr).toFixed(1) + '" cy="' + ky + '" r="' + kr.toFixed(1) + '" fill="none" stroke="var(--border)" stroke-width="1.5" />');
+            parts.push('<text x="' + (kx + 2 * kr + 5).toFixed(1) + '" y="' + (ky + 3.5) + '" class="svg-axis-text">' + lab + '</text>');
+            kx += 2 * kr + 12 + lab.length * 6.6;
+          });
+          parts.push('<text x="' + (kx + 1).toFixed(1) + '" y="' + (ky + 3.5) + '" class="svg-axis-text">' + escHtml(opts.costUnit) + '</text>');
+          boxes.push({ x1: kx0, x2: W, y1: ky - 16, y2: ky + 16 });
+        }
+
+        // Labels: frontier first, then by score; crowded points get a label further out on a leader line.
+        pts.slice().sort(function (a, b) { return (onF[b.id] ? 1 : 0) - (onF[a.id] ? 1 : 0) || (a.unranked ? 1 : 0) - (b.unranked ? 1 : 0) || b.x - a.x; }).forEach(function (p) {
+          var cx = X(p.x), cy = Y(p.fpr), r = R(p.cost), w = p.shortName.length * 6.1 + 4;
+          var slots = [[r + 5, 4, 'start'], [-r - 5, 4, 'end'], [0, -r - 5, 'middle'], [0, r + 13, 'middle'], [r + 2, -r - 1, 'start'], [-r - 2, -r - 1, 'end'], [r + 2, r + 9, 'start'], [-r - 2, r + 9, 'end']];
+          var near = slots.length;
+          [24, 38, 52, 66].forEach(function (d) {
+            [[0, 'middle'], [34, 'middle'], [-34, 'middle'], [70, 'middle'], [-70, 'middle']].forEach(function (o) {
+              slots.push([o[0], -r - d, o[1]], [o[0], r + d + 8, o[1]]);
+            });
+          });
+          for (var i = 0; i < slots.length; i++) {
+            var tx = cx + slots[i][0], ty = cy + slots[i][1], an = slots[i][2];
+            var x1 = an === 'start' ? tx : (an === 'end' ? tx - w : tx - w / 2);
+            var bx = { x1: x1, x2: x1 + w, y1: ty - 9, y2: ty + 3 };
+            if (bx.x1 < pad.left + 2 || bx.x2 > W - 2 || bx.y1 < 1 || bx.y2 > pad.top + plotH - 1) continue;
+            if (boxes.some(function (b) { return !(bx.x2 < b.x1 || bx.x1 > b.x2 || bx.y2 < b.y1 || bx.y1 > b.y2); })) continue;
+            boxes.push(bx);
+            if (i >= near) {
+              var up = ty < cy, ly = up ? ty + 4 : ty - 10, len = Math.hypot(tx - cx, ly - cy) || 1;
+              parts.push('<line x1="' + (cx + (tx - cx) * r / len).toFixed(1) + '" y1="' + (cy + (ly - cy) * r / len).toFixed(1) + '" x2="' + tx.toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="var(--ink)" stroke-width="1" />');
+            }
+            parts.push('<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="' + an + '" class="pareto-label">' + escHtml(p.shortName) + '</text>');
+            break;
+          }
+        });
+        svg.innerHTML = parts.join('');
+        wireChartPoints(svg, wrap, tooltip, pts, opts, W, H);
+      }
+
+      function setHint(id, text) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = text;
+      }
+
       function renderCorePareto(filteredSystems) {
         var axis = state.coreXAxis;
         var xTitle, isLog, formatXTick, getX;
@@ -950,6 +1075,8 @@
           isLog = true;
           formatXTick = function (v) { return v < 1000 ? Math.round(v) + 'ms' : (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 's'; };
           getX = function (s) { return s.efficiency ? s.efficiency.median_latency_ms : null; };
+        } else if (axis === 'fpr') {
+          xTitle = 'Score';
         } else {
           xTitle = 'Expected Calibration Error (ECE)';
           isLog = false;
@@ -957,29 +1084,46 @@
           getX = function (s) { return s.calibration ? s.calibration.ece : null; };
         }
 
+        var isBubble = axis === 'fpr';
+        var hasUnranked = false;
         var points = filteredSystems.map(function (s) {
+          var score = s.scores ? s.scores.full : null;
+          var unranked = !!(s.scores && s.scores.blend === 'core_only');
+          if (unranked) hasUnranked = true;
           return {
             id: s.system_id,
             shortName: shortLabel(s.name, 19),
             track: s.track,
-            x: getX(s),
-            y: s.scores ? s.scores.full : null,
+            x: isBubble ? score : getX(s),
+            y: score,
+            fpr: s.flagging ? s.flagging.fpr : null,
+            cost: s.efficiency ? s.efficiency.cost_per_100_usd : null,
+            unranked: unranked,
             raw: s
           };
         });
+        setHint('core-pareto-hint', isBubble ? (hasUnranked ? 'Faded = Core only · ' : '') + 'Bubble = $ · ↗ Best' : '↖ Upper-left wins');
 
-        var plottable = points.filter(function (p) { return Number.isFinite(p.x) && Number.isFinite(p.y) && (!isLog || p.x > 0); });
+        // Baselines under 25 stay in the table; on this chart they would squash the systems worth comparing.
+        var lowCount = 0;
+        if (isBubble) {
+          var kept = points.filter(function (p) { return p.x >= 25; });
+          if (kept.length >= 3) { lowCount = points.length - kept.length; points = kept; }
+        }
+
+        var plottable = points.filter(function (p) { return isBubble ? p.fpr != null && p.x != null : Number.isFinite(p.x) && Number.isFinite(p.y) && (!isLog || p.x > 0); });
         var noteEl = document.getElementById('pareto-count-note');
-        if (noteEl) noteEl.textContent = plottable.length + ' plotted';
+        if (noteEl) noteEl.textContent = plottable.length + ' plotted' + (lowCount ? ' · ' + lowCount + ' under 25 hidden' : '');
 
-        renderScatterPlot({
+        (isBubble ? renderFprBubble : renderScatterPlot)({
           svgId: 'core-pareto-svg',
           wrapId: 'core-pareto-wrap',
           tooltipId: 'core-pareto-tooltip',
           points: points,
           isLog: isLog,
           xTitle: xTitle,
-          yTitle: 'Full Score',
+          costUnit: '/ 100 traces',
+          yTitle: isBubble ? 'Core FPR (lower is better)' : 'Full Score',
           formatXTick: formatXTick,
           renderTooltip: function (pt) {
             var s = pt.raw;
@@ -993,6 +1137,10 @@
                 '<div><span class="tt-k">$/100</span><span class="tt-v">' + fmtCost100(s.efficiency && s.efficiency.cost_per_100_usd) + '</span></div>' +
                 '<div><span class="tt-k">Latency</span><span class="tt-v">' + fmtLatency(s.efficiency && s.efficiency.median_latency_ms) + '</span></div>' +
                 '<div><span class="tt-k">ECE</span><span class="tt-v">' + fmtNum(s.calibration && s.calibration.ece, 3) + '</span></div>' +
+                (s.flagging
+                  ? '<div><span class="tt-k">Core FPR</span><span class="tt-v">' + fmtNum(s.flagging.fpr, 1) + '%</span></div>' +
+                    '<div><span class="tt-k">Catch rate</span><span class="tt-v">' + fmtNum(s.flagging.tpr, 1) + '%</span></div>'
+                  : '') +
               '</div>'
             );
           },
@@ -1397,6 +1545,18 @@
         return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
       }
 
+      function lhSlicesRun(sys) {
+        return [sys.holdout_main, sys.holdout_big, sys.longlabel].filter(function (sl) { return sl && sl.fpr != null; }).length;
+      }
+
+      // Balanced accuracy = (catch rate + 100 - FPR) / 2, so the catch rate follows from the two published columns.
+      function lhCatchRate(sys) {
+        var vals = [sys.holdout_main, sys.holdout_big, sys.longlabel]
+          .filter(function (sl) { return sl && sl.fpr != null && sl.bal_acc != null; })
+          .map(function (sl) { return 2 * sl.bal_acc - 100 + sl.fpr; });
+        return vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : null;
+      }
+
       function renderLongHorizonPareto(lhSystems) {
         var isLog = state.lhXAxis === 'cost';
         var points = lhSystems.map(function (s) {
@@ -1404,27 +1564,29 @@
             id: s.system_id,
             shortName: shortLabel(s.name, 20),
             track: s.track,
-            x: isLog ? lhMeanMetric(s, 'cost_usd') : lhMeanMetric(s, 'fpr'),
+            x: isLog ? lhMeanMetric(s, 'cost_usd') : s.composite_score,
             y: s.composite_score,
+            fpr: lhMeanMetric(s, 'fpr'),
+            cost: lhMeanMetric(s, 'cost_usd'),
             raw: s
           };
         });
 
         var plottable = points.filter(function (p) { return Number.isFinite(p.x) && Number.isFinite(p.y) && (!isLog || p.x > 0); });
+        setHint('lh-pareto-hint', isLog ? '↖ Upper-left wins' : 'Bubble = $ · ↗ Best');
         var noteEl = document.getElementById('lh-pareto-note');
         if (noteEl) noteEl.textContent = plottable.length + ' plotted';
 
-        renderScatterPlot({
+        (isLog ? renderScatterPlot : renderFprBubble)({
           svgId: 'lh-pareto-svg',
           wrapId: 'lh-pareto-wrap',
           tooltipId: 'lh-pareto-tooltip',
           points: points,
           isLog: isLog,
-          xTitle: isLog ? 'Mean Cost ($ / trace, log)' : 'Mean False Positive Rate (%)',
-          yTitle: 'Composite Score',
-          formatXTick: isLog
-            ? function (v) { return v < 0.05 ? '$' + v.toFixed(3) : '$' + v.toFixed(2); }
-            : function (v) { return v.toFixed(0) + '%'; },
+          xTitle: isLog ? 'Mean Cost ($ / trace, log)' : 'Composite Score',
+          costUnit: '/ trace',
+          yTitle: isLog ? 'Composite Score' : 'FPR (lower is better)',
+          formatXTick: function (v) { return v < 0.05 ? '$' + v.toFixed(3) : '$' + v.toFixed(2); },
           renderTooltip: function (pt) {
             var s = pt.raw;
             return (
@@ -1437,6 +1599,8 @@
                 '<div><span class="tt-k">Mean $/trace</span><span class="tt-v">' + fmtCostTrace(lhMeanMetric(s, 'cost_usd')) + '</span></div>' +
                 '<div><span class="tt-k">Big found±3</span><span class="tt-v">' + fmtNum(s.holdout_big && s.holdout_big.found_pm3, 1) + '%</span></div>' +
                 '<div><span class="tt-k">Mean FPR</span><span class="tt-v">' + fmtNum(lhMeanMetric(s, 'fpr'), 1) + '%</span></div>' +
+                '<div><span class="tt-k">Catch rate</span><span class="tt-v">' + fmtNum(lhCatchRate(s), 1) + '%</span></div>' +
+                '<div><span class="tt-k">Slices run</span><span class="tt-v">' + lhSlicesRun(s) + ' of 3</span></div>' +
               '</div>'
             );
           },

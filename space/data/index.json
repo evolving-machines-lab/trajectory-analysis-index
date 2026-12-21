@@ -208,7 +208,13 @@
         "excluded_buckets_count": 0,
         "note": null
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 10.6,
+        "tpr": 62.5,
+        "n_clean": 217,
+        "n_problem": 208
+      }
     },
     {
       "system_id": "deepseek-v4.1-flash",
@@ -347,7 +353,13 @@
         "excluded_buckets_count": 0,
         "note": null
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 15.3,
+        "tpr": 75.5,
+        "n_clean": 216,
+        "n_problem": 208
+      }
     },
     {
       "system_id": "meta-muse-glimmer-1.5",
@@ -486,7 +498,13 @@
         "excluded_buckets_count": 1,
         "note": "1 undisclosed private source bucket(s) excluded due to statistical outlier score."
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 11.1,
+        "tpr": 68.3,
+        "n_clean": 217,
+        "n_problem": 208
+      }
     },
     {
       "system_id": "two-stage-edith-tracewatch",
@@ -625,7 +643,13 @@
         "excluded_buckets_count": 0,
         "note": null
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 8.8,
+        "tpr": 64.9,
+        "n_clean": 217,
+        "n_problem": 208
+      }
     },
     {
       "system_id": "typesafe-jev-1.16",
@@ -764,7 +788,13 @@
         "excluded_buckets_count": 0,
         "note": null
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 13.4,
+        "tpr": 61.5,
+        "n_clean": 217,
+        "n_problem": 208
+      }
     },
     {
       "system_id": "tracewatch-sql-haiku",
@@ -903,7 +933,13 @@
         "excluded_buckets_count": 0,
         "note": null
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 11.5,
+        "tpr": 64.9,
+        "n_clean": 217,
+        "n_problem": 208
+      }
     },
     {
       "system_id": "qwen3.8-flash",
@@ -1042,7 +1078,13 @@
         "excluded_buckets_count": 0,
         "note": null
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 24.5,
+        "tpr": 72.1,
+        "n_clean": 216,
+        "n_problem": 208
+      }
     },
     {
       "system_id": "claude-haiku-5.5",
@@ -1181,7 +1223,13 @@
         "excluded_buckets_count": 0,
         "note": null
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 18.9,
+        "tpr": 65.9,
+        "n_clean": 217,
+        "n_problem": 208
+      }
     },
     {
       "system_id": "gpt-5.6-luna-pro",
@@ -1320,7 +1368,13 @@
         "excluded_buckets_count": 0,
         "note": null
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 34.6,
+        "tpr": 84.1,
+        "n_clean": 217,
+        "n_problem": 208
+      }
     },
     {
       "system_id": "qwen3.8-27b",
@@ -1459,7 +1513,13 @@
         "excluded_buckets_count": 0,
         "note": null
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 11.5,
+        "tpr": 60.4,
+        "n_clean": 217,
+        "n_problem": 207
+      }
     },
     {
       "system_id": "langchain-raven-1",
@@ -1598,7 +1658,13 @@
         "excluded_buckets_count": 0,
         "note": null
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 14.8,
+        "tpr": 43.2,
+        "n_clean": 216,
+        "n_problem": 190
+      }
     },
     {
       "system_id": "trace-summary-deepseek",
@@ -1737,7 +1803,13 @@
         "excluded_buckets_count": 0,
         "note": null
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 4.1,
+        "tpr": 16.0,
+        "n_clean": 217,
+        "n_problem": 206
+      }
     },
     {
       "system_id": "starter-agent-heuristic",
@@ -1876,7 +1948,13 @@
         "excluded_buckets_count": 0,
         "note": null
       },
-      "long_horizon": null
+      "long_horizon": null,
+      "flagging": {
+        "fpr": 3.2,
+        "tpr": 8.7,
+        "n_clean": 217,
+        "n_problem": 208
+      }
     }
   ],
   "long_horizon_systems": [
@@ -2414,7 +2492,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 10.6,
+            "tpr": 62.5,
+            "n_clean": 217,
+            "n_problem": 208
+          }
         },
         {
           "system_id": "deepseek-v4.1-flash",
@@ -2553,7 +2637,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 15.3,
+            "tpr": 75.5,
+            "n_clean": 216,
+            "n_problem": 208
+          }
         },
         {
           "system_id": "meta-muse-glimmer-1.5",
@@ -2692,7 +2782,13 @@
             "excluded_buckets_count": 1,
             "note": "1 undisclosed private source bucket(s) excluded due to statistical outlier score."
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 11.1,
+            "tpr": 68.3,
+            "n_clean": 217,
+            "n_problem": 208
+          }
         },
         {
           "system_id": "two-stage-edith-tracewatch",
@@ -2831,7 +2927,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 8.8,
+            "tpr": 64.9,
+            "n_clean": 217,
+            "n_problem": 208
+          }
         },
         {
           "system_id": "typesafe-jev-1.16",
@@ -2970,7 +3072,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 13.4,
+            "tpr": 61.5,
+            "n_clean": 217,
+            "n_problem": 208
+          }
         },
         {
           "system_id": "tracewatch-sql-haiku",
@@ -3109,7 +3217,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 11.5,
+            "tpr": 64.9,
+            "n_clean": 217,
+            "n_problem": 208
+          }
         },
         {
           "system_id": "qwen3.8-flash",
@@ -3248,7 +3362,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 24.5,
+            "tpr": 72.1,
+            "n_clean": 216,
+            "n_problem": 208
+          }
         },
         {
           "system_id": "claude-haiku-5.5",
@@ -3387,7 +3507,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 18.9,
+            "tpr": 65.9,
+            "n_clean": 217,
+            "n_problem": 208
+          }
         },
         {
           "system_id": "gpt-5.6-luna-pro",
@@ -3526,7 +3652,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 34.6,
+            "tpr": 84.1,
+            "n_clean": 217,
+            "n_problem": 208
+          }
         },
         {
           "system_id": "qwen3.8-27b",
@@ -3665,7 +3797,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 11.5,
+            "tpr": 60.4,
+            "n_clean": 217,
+            "n_problem": 207
+          }
         },
         {
           "system_id": "langchain-raven-1",
@@ -3804,7 +3942,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 14.8,
+            "tpr": 43.2,
+            "n_clean": 216,
+            "n_problem": 190
+          }
         },
         {
           "system_id": "trace-summary-deepseek",
@@ -3943,7 +4087,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 4.1,
+            "tpr": 16.0,
+            "n_clean": 217,
+            "n_problem": 206
+          }
         },
         {
           "system_id": "starter-agent-heuristic",
@@ -4082,7 +4232,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 3.2,
+            "tpr": 8.7,
+            "n_clean": 217,
+            "n_problem": 208
+          }
         }
       ]
     },
@@ -4240,7 +4396,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 4.9,
+            "tpr": 69.0,
+            "n_clean": 103,
+            "n_problem": 87
+          }
         },
         {
           "system_id": "qwen3.8-flash",
@@ -4372,7 +4534,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 13.6,
+            "tpr": 65.5,
+            "n_clean": 103,
+            "n_problem": 87
+          }
         },
         {
           "system_id": "meta-muse-glimmer-1.5",
@@ -4504,7 +4672,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 6.8,
+            "tpr": 65.5,
+            "n_clean": 103,
+            "n_problem": 87
+          }
         },
         {
           "system_id": "deepseek-v4.1-flash",
@@ -4636,7 +4810,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 11.7,
+            "tpr": 64.4,
+            "n_clean": 103,
+            "n_problem": 87
+          }
         },
         {
           "system_id": "typesafe-jev-1.16",
@@ -4768,7 +4948,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 2.9,
+            "tpr": 48.3,
+            "n_clean": 103,
+            "n_problem": 87
+          }
         },
         {
           "system_id": "two-stage-edith-tracewatch",
@@ -4900,7 +5086,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 4.9,
+            "tpr": 54.0,
+            "n_clean": 103,
+            "n_problem": 87
+          }
         },
         {
           "system_id": "tracewatch-sql-haiku",
@@ -5032,7 +5224,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 4.9,
+            "tpr": 54.0,
+            "n_clean": 103,
+            "n_problem": 87
+          }
         },
         {
           "system_id": "claude-haiku-5.5",
@@ -5164,7 +5362,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 16.5,
+            "tpr": 60.9,
+            "n_clean": 103,
+            "n_problem": 87
+          }
         },
         {
           "system_id": "qwen3.8-27b",
@@ -5296,7 +5500,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 5.8,
+            "tpr": 59.8,
+            "n_clean": 103,
+            "n_problem": 87
+          }
         },
         {
           "system_id": "gpt-5.6-luna-pro",
@@ -5428,7 +5638,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 17.5,
+            "tpr": 78.2,
+            "n_clean": 103,
+            "n_problem": 87
+          }
         },
         {
           "system_id": "langchain-raven-1",
@@ -5560,7 +5776,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 0.0,
+            "tpr": 28.4,
+            "n_clean": 102,
+            "n_problem": 74
+          }
         },
         {
           "system_id": "trace-summary-deepseek",
@@ -5692,7 +5914,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 3.9,
+            "tpr": 6.9,
+            "n_clean": 103,
+            "n_problem": 87
+          }
         },
         {
           "system_id": "starter-agent-heuristic",
@@ -5824,7 +6052,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 1.9,
+            "tpr": 11.5,
+            "n_clean": 103,
+            "n_problem": 87
+          }
         }
       ]
     },
@@ -5986,7 +6220,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 15.8,
+            "tpr": 57.9,
+            "n_clean": 114,
+            "n_problem": 121
+          }
         },
         {
           "system_id": "meta-muse-glimmer-1.5",
@@ -6118,7 +6358,13 @@
             "excluded_buckets_count": 1,
             "note": "Public-dev vs private split gap (24.0 pts) exceeds anomaly threshold (18.0 pts). 1 undisclosed private source bucket(s) excluded due to statistical outlier score."
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 14.9,
+            "tpr": 70.2,
+            "n_clean": 114,
+            "n_problem": 121
+          }
         },
         {
           "system_id": "two-stage-edith-tracewatch",
@@ -6250,7 +6496,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 12.3,
+            "tpr": 72.7,
+            "n_clean": 114,
+            "n_problem": 121
+          }
         },
         {
           "system_id": "deepseek-v4.1-flash",
@@ -6382,7 +6634,13 @@
             "excluded_buckets_count": 1,
             "note": "1 undisclosed private source bucket(s) excluded due to statistical outlier score."
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 18.6,
+            "tpr": 83.5,
+            "n_clean": 113,
+            "n_problem": 121
+          }
         },
         {
           "system_id": "tracewatch-sql-haiku",
@@ -6514,7 +6772,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 17.5,
+            "tpr": 72.7,
+            "n_clean": 114,
+            "n_problem": 121
+          }
         },
         {
           "system_id": "typesafe-jev-1.16",
@@ -6646,7 +6910,13 @@
             "excluded_buckets_count": 0,
             "note": "Public-dev vs private split gap (20.0 pts) exceeds anomaly threshold (18.0 pts)."
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 22.8,
+            "tpr": 71.1,
+            "n_clean": 114,
+            "n_problem": 121
+          }
         },
         {
           "system_id": "qwen3.8-flash",
@@ -6778,7 +7048,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 34.5,
+            "tpr": 76.9,
+            "n_clean": 113,
+            "n_problem": 121
+          }
         },
         {
           "system_id": "qwen3.8-27b",
@@ -6910,7 +7186,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 16.7,
+            "tpr": 60.8,
+            "n_clean": 114,
+            "n_problem": 120
+          }
         },
         {
           "system_id": "claude-haiku-5.5",
@@ -7042,7 +7324,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 21.1,
+            "tpr": 69.4,
+            "n_clean": 114,
+            "n_problem": 121
+          }
         },
         {
           "system_id": "gpt-5.6-luna-pro",
@@ -7174,7 +7462,13 @@
             "excluded_buckets_count": 1,
             "note": "1 undisclosed private source bucket(s) excluded due to statistical outlier score."
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 50.0,
+            "tpr": 88.4,
+            "n_clean": 114,
+            "n_problem": 121
+          }
         },
         {
           "system_id": "langchain-raven-1",
@@ -7306,7 +7600,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 28.1,
+            "tpr": 52.6,
+            "n_clean": 114,
+            "n_problem": 116
+          }
         },
         {
           "system_id": "trace-summary-deepseek",
@@ -7438,7 +7738,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 4.4,
+            "tpr": 22.7,
+            "n_clean": 114,
+            "n_problem": 119
+          }
         },
         {
           "system_id": "starter-agent-heuristic",
@@ -7570,7 +7876,13 @@
             "excluded_buckets_count": 0,
             "note": null
           },
-          "long_horizon": null
+          "long_horizon": null,
+          "flagging": {
+            "fpr": 4.4,
+            "tpr": 6.6,
+            "n_clean": 114,
+            "n_problem": 121
+          }
         }
       ]
     }
