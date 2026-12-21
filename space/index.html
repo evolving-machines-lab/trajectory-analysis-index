@@ -136,6 +136,13 @@
             <span class="cat-count" id="cnt-long">—</span>
           </button>
         </div>
+        <div class="suite-switch" id="suite-switch">
+          <div class="seg-group" role="group" aria-label="Suite">
+            <button class="seg-btn active" type="button" data-suite="full" title="Every trajectory: RL and coding audits plus general agents">Full</button>
+            <button class="seg-btn" type="button" data-suite="rl" title="RL-environment and coding-agent trajectory audits">RL</button>
+            <button class="seg-btn" type="button" data-suite="general" title="General agents outside coding: tool use, workspaces, web/GUI, assistants, safety">General</button>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== CORE VIEW (ALL / TRACK A / TRACK B / TRACK C) ==================== -->
@@ -377,6 +384,7 @@
         data: null,
         isSample: false,
         view: 'all',        // 'all' | 'A' | 'B' | 'C' | 'long'
+        suite: 'full',      // 'full' | 'rl' | 'general' (core views only)
         coreXAxis: 'cost',  // 'cost' | 'latency' | 'ece'
         lhXAxis: 'cost',    // 'cost' | 'fpr'
         lhSliceMetric: 'bal_acc', // 'bal_acc' | 'auroc' | 'found_pm3'
@@ -525,8 +533,16 @@
 
       // ==================== KPI Summary & Tab Counts ====================
 
+      function getSuiteSystemsRaw() {
+        var d = state.data;
+        if (!d) return [];
+        var v = d.variants && d.variants[state.suite];
+        if (v && Array.isArray(v.systems)) return v.systems;
+        return Array.isArray(d.systems) ? d.systems : [];
+      }
+
       function getCanonicalCoreSystems() {
-        var systems = (state.data && Array.isArray(state.data.systems)) ? state.data.systems.slice() : [];
+        var systems = getSuiteSystemsRaw().slice();
         systems.sort(function (a, b) {
           return ((b.scores && b.scores.full) || 0) - ((a.scores && a.scores.full) || 0);
         });
@@ -582,6 +598,7 @@
           if (state.view === 'A') { pool = cA; leaderLabel = '#1 Decision Model'; }
           else if (state.view === 'B') { pool = cB; leaderLabel = '#1 Fixed LLM'; }
           else if (state.view === 'C') { pool = cC; leaderLabel = '#1 Open Agent'; }
+          if (state.suite !== 'full') leaderLabel += ' · ' + (state.suite === 'rl' ? 'RL' : 'General');
           if (pool.length) {
             var top = pool[0];
             leaderScore = fmtNum(top.scores && top.scores.full, 1);
@@ -604,8 +621,9 @@
           '<span class="kpi-track-chip" style="color:var(--track-c)">' + cC.length + ' Agt</span>';
 
         // Tile 3: Blind Core
-        var privSame = (d.suite && d.suite.private_same && d.suite.private_same.trajectories) || 0;
-        var privUnseen = (d.suite && d.suite.private_unseen && d.suite.private_unseen.trajectories) || 0;
+        var vSuite = (d.variants && d.variants[state.suite] && d.variants[state.suite].suite) || d.suite;
+        var privSame = (vSuite && vSuite.private_same && vSuite.private_same.trajectories) || 0;
+        var privUnseen = (vSuite && vSuite.private_unseen && vSuite.private_unseen.trajectories) || 0;
         document.getElementById('kpi-private').textContent = fmtInt(privSame + privUnseen);
         document.getElementById('kpi-private-sub').textContent = fmtInt(privSame) + ' Same · ' + fmtInt(privUnseen) + ' Unseen · Dev 0%';
 
@@ -1264,7 +1282,7 @@
 
       function renderCoreTable(filteredSystems) {
         var tbody = document.getElementById('core-tbody');
-        var total = (state.data && state.data.systems) ? state.data.systems.length : 0;
+        var total = getSuiteSystemsRaw().length;
 
         var viewTitles = { all: 'All Tracks · 3-Way', A: 'Decision Models (Track A)', B: 'Fixed-Harness LLMs (Track B)', C: 'Open Agents (Track C)' };
         var titleEl = document.getElementById('table-title');
@@ -1549,6 +1567,8 @@
         renderSummary();
 
         var isLong = state.view === 'long';
+        var suiteSwitch = document.getElementById('suite-switch');
+        if (suiteSwitch) suiteSwitch.classList.toggle('hidden', isLong || !(state.data.variants && state.data.variants.rl));
         document.getElementById('view-core').classList.toggle('hidden', isLong);
         document.getElementById('view-long').classList.toggle('hidden', !isLong);
 
@@ -1575,6 +1595,18 @@
               var active = b.getAttribute('data-view') === v;
               b.classList.toggle('active', active);
               b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            renderAll();
+          });
+        });
+
+        // Suite variant toggle (Full / RL / General)
+        document.querySelectorAll('[data-suite]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.suite = btn.getAttribute('data-suite');
+            state.expandedSystemId = null;
+            document.querySelectorAll('[data-suite]').forEach(function (b) {
+              b.classList.toggle('active', b === btn);
             });
             renderAll();
           });

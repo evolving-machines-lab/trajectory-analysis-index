@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 from tai.export_space import export_space_data
 from tai.score import score_all_systems
+from tai.variants import VARIANTS, filter_suites
 
 
 def _load_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -66,20 +67,29 @@ def main() -> None:
         system_results[sid] = sp_map
         system_metadata[sid] = meta
 
-    report = score_all_systems(
-        suites=suites,
-        system_results=system_results,
-        system_metadata=system_metadata,
-        n_boot=2000,
-        seed=20261221,
-        tie_margin=1.5,
-    )
+    def _score(v_suites: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+        return score_all_systems(
+            suites=v_suites,
+            system_results=system_results,
+            system_metadata=system_metadata,
+            n_boot=2000,
+            seed=20261221,
+            tie_margin=1.5,
+        )
+
+    # Full is the headline; RL and General rescore the same results on a fixed domain subset.
+    variant_reports: dict[str, dict[str, Any]] = {}
+    variant_suites: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for vid in VARIANTS:
+        variant_suites[vid] = filter_suites(suites, vid)
+        variant_reports[vid] = _score(variant_suites[vid])
+    report = variant_reports["full"]
 
     # Overlay dedicated single-process Track A latency benchmark if present
     lat_path = results_root / "track_a_latency.json"
-    if lat_path.exists():
-        lat_map = json.loads(lat_path.read_text(encoding="utf-8"))
-        for sys_entry in report.get("systems", []):
+    lat_map = json.loads(lat_path.read_text(encoding="utf-8")) if lat_path.exists() else {}
+    for vrep in variant_reports.values():
+        for sys_entry in vrep.get("systems", []):
             sid = sys_entry["system_id"]
             if sid in lat_map and lat_map[sid].get("median_latency_ms"):
                 sys_entry["efficiency"]["median_latency_ms"] = round(float(lat_map[sid]["median_latency_ms"]), 1)
@@ -88,15 +98,26 @@ def main() -> None:
 
     scored_out = results_root / "scored_report.json"
     scored_out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    for vid, vrep in variant_reports.items():
+        if vid != "full":
+            (results_root / f"scored_report_{vid}.json").write_text(json.dumps(vrep, indent=2), encoding="utf-8")
 
     # Export public HF Space JSON with strict anti-leakage guard
     idx_path, meth_path = export_space_data(
         scored_report=report,
+        variant_reports=variant_reports,
+        variant_suites=variant_suites,
         out_dir=ROOT / "space" / "data",
         repo_root=ROOT,
     )
 
     print(f"Exported:\n  {idx_path}\n  {meth_path}\n  {scored_out}\n")
+    for vid, vrep in variant_reports.items():
+        print(f"\n== {VARIANTS[vid]['label']} ==")
+        _print_table(vrep)
+
+
+def _print_table(report: dict[str, Any]) -> None:
     print(f"{'Rank':<5} {'TG':<3} {'Track':<5} {'System':<38} {'Full':>6} {'Pub':>6} {'PSame':>6} {'PUn':>6} {'ECE':>6} {'Lat(ms)':>8} {'$/100':>7} {'Cov':>6}")
     print("-" * 112)
     for i, s in enumerate(report["systems"], 1):

@@ -451,7 +451,13 @@ button, input, select {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
   margin-bottom: 20px;
+}
+
+.suite-switch.hidden {
+  display: none;
 }
 
 .category-tabs {

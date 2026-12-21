@@ -89,12 +89,87 @@ def _assert_no_private_leak(serialized_json: str, forbidden_tokens: list[str]) -
         raise LeakageError(f"Refusing to write public Space JSON: detected private source name(s): {hits}")
 
 
+def _sanitize_systems(report: dict[str, Any]) -> list[dict[str, Any]]:
+    # Ensure every system entry strictly keeps only safe public fields (no private bucket IDs)
+    sanitized_systems: list[dict[str, Any]] = []
+    for s in report.get("systems") or []:
+        contam = s.get("contamination") or {}
+        sanitized_systems.append(
+            {
+                "system_id": s["system_id"],
+                "name": s["name"],
+                "org": s["org"],
+                "track": s["track"],
+                "track_label": s["track_label"],
+                "subtype": s["subtype"],
+                "open_weights": bool(s.get("open_weights", False)),
+                "base_model": s["base_model"],
+                "harness": s["harness"],
+                "repo_url": s.get("repo_url"),
+                "badge": s["badge"],
+                "is_stock_anchor": bool(s.get("is_stock_anchor", False)),
+                "scores": s["scores"],
+                "pillars": s["pillars"],
+                "calibration": s["calibration"],
+                "efficiency": s["efficiency"],
+                "coverage": s["coverage"],
+                "contamination": {
+                    "flagged": bool(contam.get("flagged", False)),
+                    "excluded_buckets_count": int(contam.get("excluded_buckets_count", 0)),
+                    "note": contam.get("note"),
+                },
+                "long_horizon": s.get("long_horizon"),
+            }
+        )
+    return sanitized_systems
+
+
+def _variants_block(
+    variant_reports: dict[str, dict[str, Any]] | None,
+    variant_suites: dict[str, dict[str, list[dict[str, Any]]]] | None,
+    full_systems: list[dict[str, Any]],
+    full_suite_block: dict[str, Any],
+) -> dict[str, Any]:
+    """Per-variant systems and suite sizes. Domains are public; private bucket IDs never appear."""
+    from tai.variants import VARIANTS
+
+    out: dict[str, Any] = {}
+    for vid, vdef in VARIANTS.items():
+        rep = (variant_reports or {}).get(vid)
+        if vid == "full" and rep is None:
+            systems = full_systems
+        elif rep is None:
+            continue
+        else:
+            systems = _sanitize_systems(rep)
+        suites = (variant_suites or {}).get(vid) or {}
+        sizes = {
+            sp: {
+                "trajectories": len(rows),
+                "questions": sum(len(r.get("questions") or []) for r in rows),
+            }
+            for sp, rows in suites.items()
+        } or {sp: {k: full_suite_block[sp][k] for k in ("trajectories", "questions")} for sp in ("public_dev", "private_same", "private_unseen")}
+        domains = sorted({str(r.get("domain")) for rows in suites.values() for r in rows}) if suites else None
+        out[vid] = {
+            "label": vdef["label"],
+            "short": vdef["short"],
+            "description": vdef["description"],
+            "domains": domains,
+            "suite": sizes,
+            "systems": systems,
+        }
+    return out
+
+
 def build_space_payloads(
     *,
     scored_report: dict[str, Any],
     public_manifest: dict[str, Any] | None = None,
     private_manifest: dict[str, Any] | None = None,
     long_horizon_summary: dict[str, Any] | None = None,
+    variant_reports: dict[str, dict[str, Any]] | None = None,
+    variant_suites: dict[str, dict[str, list[dict[str, Any]]]] | None = None,
     edition_id: str = "v0.1",
     edition_label: str = "Trajectory Analysis Index 0.1",
     edition_date: str | None = None,
@@ -140,37 +215,7 @@ def build_space_payloads(
         "formula": HEADLINE_FORMULA,
     }
 
-    # Ensure every system entry strictly keeps only safe public fields (no private bucket IDs)
-    sanitized_systems: list[dict[str, Any]] = []
-    for s in scored_report.get("systems") or []:
-        contam = s.get("contamination") or {}
-        sanitized_systems.append(
-            {
-                "system_id": s["system_id"],
-                "name": s["name"],
-                "org": s["org"],
-                "track": s["track"],
-                "track_label": s["track_label"],
-                "subtype": s["subtype"],
-                "open_weights": bool(s.get("open_weights", False)),
-                "base_model": s["base_model"],
-                "harness": s["harness"],
-                "repo_url": s.get("repo_url"),
-                "badge": s["badge"],
-                "is_stock_anchor": bool(s.get("is_stock_anchor", False)),
-                "scores": s["scores"],
-                "pillars": s["pillars"],
-                "calibration": s["calibration"],
-                "efficiency": s["efficiency"],
-                "coverage": s["coverage"],
-                "contamination": {
-                    "flagged": bool(contam.get("flagged", False)),
-                    "excluded_buckets_count": int(contam.get("excluded_buckets_count", 0)),
-                    "note": contam.get("note"),
-                },
-                "long_horizon": s.get("long_horizon"),
-            }
-        )
+    sanitized_systems = _sanitize_systems(scored_report)
 
     index_payload = {
         "generated_utc": now_utc,
@@ -178,6 +223,7 @@ def build_space_payloads(
         "suite": suite_block,
         "systems": sanitized_systems,
         "long_horizon_systems": lh_systems,
+        "variants": _variants_block(variant_reports, variant_suites, sanitized_systems, suite_block),
     }
 
     methodology_payload = {
@@ -235,6 +281,8 @@ def export_space_data(
     *,
     scored_report: dict[str, Any],
     out_dir: str | Path,
+    variant_reports: dict[str, dict[str, Any]] | None = None,
+    variant_suites: dict[str, dict[str, list[dict[str, Any]]]] | None = None,
     repo_root: str | Path | None = None,
     extra_forbidden_names: list[str] | None = None,
 ) -> tuple[Path, Path]:
@@ -252,6 +300,8 @@ def export_space_data(
         public_manifest=pub_manifest if isinstance(pub_manifest, dict) else None,
         private_manifest=priv_manifest if isinstance(priv_manifest, dict) else None,
         long_horizon_summary=lh_summary if isinstance(lh_summary, dict) else None,
+        variant_reports=variant_reports,
+        variant_suites=variant_suites,
     )
 
     forbidden = _collect_forbidden_tokens(

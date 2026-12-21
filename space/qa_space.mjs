@@ -140,6 +140,20 @@ async function main() {
     await page.screenshot({ path: path.join(SHOTS_DIR, 'desktop-light.png'), fullPage: true });
     checks.push(`desktop-light: OK (${initialRows} rows, ${paretoPoints} pareto pts, ${pillarBars} pillar bars, overflow=${hDesktopLight.overflowX}px)`);
 
+    // 1b. Suite variants: RL and General re-rank the core board
+    for (const sv of ['rl', 'general']) {
+      await page.click(`[data-suite="${sv}"]`);
+      await page.waitForSelector('#core-tbody tr.lb-row');
+      const svRows = await page.locator('#core-tbody tr.lb-row').count();
+      if (svRows < 1) throw new Error(`Suite ${sv} rendered 0 rows`);
+      const svLeader = await page.locator('#kpi-leader-name').textContent();
+      const hSv = await checkPageHealth(page, `suite-${sv}`);
+      await page.screenshot({ path: path.join(SHOTS_DIR, `suite-${sv}.png`), fullPage: false });
+      checks.push(`suite-${sv}: OK (${svRows} rows, leader=${svLeader}, overflow=${hSv.overflowX}px)`);
+    }
+    await page.click('[data-suite="full"]');
+    await page.waitForSelector('#core-tbody tr.lb-row');
+
     // 2. Top-Level Category Tabs: Decision Models (A), LLMs (B), Agents (C)
     await page.click('#tab-view-a');
     await page.waitForSelector('#core-tbody tr.lb-row');
