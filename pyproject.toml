@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trajectory-analysis-index"
+version = "0.1.0"
+description = "Trajectory Analysis Index (TAI) v0.1 — Evaluation harness, adapters, scoring engine, and Track C reference agent."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "Apache-2.0"}
+dependencies = [
+    "fastapi>=0.115.0",
+    "httpx>=0.27.0",
+    "numpy>=1.26.0",
+    "pydantic>=2.6.0",
+    "pyyaml>=6.0.0",
+    "uvicorn>=0.30.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+tai-eval = "tai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["tai*", "starter_agent*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,16 @@
+# Private held-out benchmark suites, builder, internal launch runbook & source maps MUST NEVER be committed publicly
+private_suites/
+eval/build_suites.py
+LAUNCH_CHECKLIST.md
+results/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.env
+.env.*
+scratch/
+qa_shots/

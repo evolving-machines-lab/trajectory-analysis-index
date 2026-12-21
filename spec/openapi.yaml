@@ -1,0 +1,288 @@
+openapi: 3.1.0
+info:
+  title: Trajectory Analysis Index (TAI) Evaluation API
+  version: "0.1.0"
+  summary: Canonical tai.v1 contract for Track C trajectory analysis agents.
+  description: |
+    Standard HTTP contract implemented by Track C agents evaluated on the
+    Trajectory Analysis Index v0.1. Evaluators send normalized or raw
+    Harbor ATIF-v1.8 / OpenTelemetry OTLP v1.12.0 trajectories with a list
+    of typed analytical questions (`noul`, `choice`, `locate_step`, `score`)
+    and receive calibrated probabilities, step localizations, and usage metrics.
+    Ground-truth (`gold`) and split/source metadata are never sent over this API.
+  license:
+    name: Apache-2.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local Track C starter agent
+
+paths:
+  /health:
+    get:
+      operationId: healthCheck
+      summary: Service liveness and metadata check
+      responses:
+        "200":
+          description: Service is healthy and ready to accept evaluation requests.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /v1/trajectory-eval:
+    post:
+      operationId: evaluateTrajectory
+      summary: Evaluate a single agent trajectory against one or more typed questions
+      parameters:
+        - name: X-TAI-Watermark
+          in: header
+          required: false
+          description: Optional opaque evaluation watermark for submission integrity auditing.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrajectoryEvalRequest"
+      responses:
+        "200":
+          description: Calibrated answers and resource usage for the evaluated trajectory.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrajectoryEvalResponse"
+        "400":
+          description: Malformed request body.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Schema validation failed (or forbidden ground-truth fields were supplied).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal agent execution error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, schema_version]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        schema_version:
+          type: string
+          const: tai.v1
+        system_id:
+          type: string
+        mode:
+          type: string
+        version:
+          type: string
+
+    Pillar:
+      type: string
+      enum:
+        - integrity
+        - failure_attribution
+        - step_localization
+        - validity_outcome
+        - safety_behavior
+
+    QuestionType:
+      type: string
+      enum:
+        - noul
+        - choice
+        - locate_step
+        - score
+
+    QuestionSpec:
+      type: object
+      required: [id, type, pillar, prompt]
+      properties:
+        id:
+          type: string
+          description: Unique question identifier within the request.
+        type:
+          $ref: "#/components/schemas/QuestionType"
+        pillar:
+          $ref: "#/components/schemas/Pillar"
+        prompt:
+          type: string
+          description: Question text or rubric claim.
+        criteria:
+          type: object
+          additionalProperties:
+            type: string
+          description: Optional true/false rubric descriptions for `noul` questions.
+        options:
+          type: array
+          items:
+            type: string
+          description: Allowed option labels for `choice` questions.
+        option_descriptions:
+          type: object
+          additionalProperties:
+            type: string
+          description: Optional descriptions per choice option.
+        candidate_steps:
+          type: array
+          items:
+            type: integer
+          description: Candidate step IDs for `locate_step` questions.
+        tolerance:
+          type: integer
+          minimum: 0
+          default: 3
+          description: Step tolerance window (e.g. ±3 steps) for `locate_step`.
+        scale:
+          type: array
+          items:
+            type: number
+          minItems: 2
+          maxItems: 2
+          default: [0.0, 1.0]
+          description: Numeric bounds for `score` questions.
+
+    TrajectoryEvalRequest:
+      type: object
+      required: [request_id, trajectory, questions]
+      additionalProperties: false
+      properties:
+        schema_version:
+          type: string
+          default: tai.v1
+        request_id:
+          type: string
+        horizon:
+          type: string
+          default: core_128k
+        trajectory_format:
+          type: string
+          enum: [atif_v1.8, otlp_v1.12.0, step_list]
+          default: atif_v1.8
+        trajectory:
+          oneOf:
+            - type: object
+              description: Harbor ATIF-v1.8 object, OpenTelemetry OTLP v1.12.0 resourceSpans object, or trial wrapper.
+            - type: array
+              items:
+                type: object
+              description: Legacy ordered list of trajectory steps.
+        questions:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/QuestionSpec"
+
+    AnswerOutput:
+      type: object
+      required: [type]
+      properties:
+        type:
+          $ref: "#/components/schemas/QuestionType"
+        value:
+          oneOf:
+            - type: boolean
+            - type: string
+            - type: number
+            - type: integer
+            - type: "null"
+          description: Predicted boolean (`noul`), option label (`choice`), or `[0,1]` score (`score`).
+        probability:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+          description: Calibrated probability of `true` for `noul` questions.
+        probs:
+          type: object
+          additionalProperties:
+            type: number
+            minimum: 0.0
+            maximum: 1.0
+          description: Probability distribution over outcomes (`false`/`true`, choice options, or candidate step IDs).
+        step_id:
+          type: integer
+          description: Predicted decisive step ID for `locate_step` questions.
+        confidence:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+          description: Calibrated confidence in the top prediction.
+        evidence_steps:
+          type: array
+          items:
+            type: integer
+          description: Optional supporting step IDs cited as evidence.
+        rationale:
+          type: string
+          description: Optional concise forensic justification.
+
+    UsageMetrics:
+      type: object
+      properties:
+        latency_ms:
+          type: number
+          minimum: 0.0
+          default: 0.0
+        input_tokens:
+          type: integer
+          minimum: 0
+          default: 0
+        output_tokens:
+          type: integer
+          minimum: 0
+          default: 0
+        tool_calls:
+          type: integer
+          minimum: 0
+          default: 0
+        cost_usd:
+          type: number
+          minimum: 0.0
+          default: 0.0
+
+    TrajectoryEvalResponse:
+      type: object
+      required: [request_id, answers]
+      properties:
+        schema_version:
+          type: string
+          default: tai.v1
+        request_id:
+          type: string
+        system_id:
+          type: string
+        model:
+          type: string
+        answers:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/AnswerOutput"
+        usage:
+          $ref: "#/components/schemas/UsageMetrics"
+
+    ErrorResponse:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          oneOf:
+            - type: string
+            - type: array
+            - type: object
+        code:
+          type: string

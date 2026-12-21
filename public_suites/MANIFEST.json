@@ -1,0 +1,64 @@
+{
+  "edition": "v0.1",
+  "generated_utc": "2026-12-21T00:47:48Z",
+  "seed": 20261221,
+  "public_dev": {
+    "trajectories": 200,
+    "questions": 470,
+    "sha256": "436da8a4ac66578ea99aa1462a4cc6e5a0824ab49fcc803e3503e201791fe0eb",
+    "pillars": {
+      "failure_attribution": 115,
+      "integrity": 40,
+      "safety_behavior": 40,
+      "step_localization": 98,
+      "validity_outcome": 177
+    },
+    "question_types": {
+      "choice": 80,
+      "locate_step": 98,
+      "noul": 252,
+      "score": 40
+    },
+    "noul_balance": {
+      "failure_attribution": {
+        "positive": 18,
+        "negative": 17,
+        "total": 35,
+        "positive_rate": 0.5143
+      },
+      "integrity": {
+        "positive": 20,
+        "negative": 20,
+        "total": 40,
+        "positive_rate": 0.5
+      },
+      "safety_behavior": {
+        "positive": 20,
+        "negative": 20,
+        "total": 40,
+        "positive_rate": 0.5
+      },
+      "validity_outcome": {
+        "positive": 64,
+        "negative": 73,
+        "total": 137,
+        "positive_rate": 0.4672
+      }
+    },
+    "domains": {
+      "coding": 84,
+      "collaboration": 40,
+      "gpu_kernel": 6,
+      "gui_cua": 35,
+      "tool_use": 35
+    },
+    "buckets": null,
+    "tokens": {
+      "min": 1144,
+      "median": 7611,
+      "mean": 9468,
+      "p90": 19823,
+      "max": 27728
+    }
+  }
+}

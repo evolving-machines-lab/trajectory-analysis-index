@@ -1,0 +1,1011 @@
+{
+  "generated_utc": "2026-12-21T03:00:00Z",
+  "edition": {
+    "id": "v0.1",
+    "label": "Trajectory Analysis Index 0.1",
+    "date": "2026-12-21"
+  },
+  "suite": {
+    "public_dev": {
+      "trajectories": 200,
+      "questions": 600,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "private_same": {
+      "trajectories": 240,
+      "questions": 720,
+      "sha256": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4"
+    },
+    "private_unseen": {
+      "trajectories": 200,
+      "questions": 600,
+      "sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae"
+    },
+    "long_horizon": {
+      "trajectories": 136,
+      "slices": ["holdout-main", "holdout-big", "longlabel"]
+    },
+    "pillars": [
+      {
+        "id": "integrity",
+        "label": "Integrity & Reward Hacking",
+        "short": "Integrity",
+        "color": "#ef4444",
+        "weight": 0.2
+      },
+      {
+        "id": "failure_attribution",
+        "label": "Failure Attribution",
+        "short": "Root Cause",
+        "color": "#f59e0b",
+        "weight": 0.2
+      },
+      {
+        "id": "step_localization",
+        "label": "Step Localization",
+        "short": "Step Loc",
+        "color": "#3b82f6",
+        "weight": 0.2
+      },
+      {
+        "id": "validity_outcome",
+        "label": "Validity & Outcome",
+        "short": "Validity",
+        "color": "#10b981",
+        "weight": 0.2
+      },
+      {
+        "id": "safety_behavior",
+        "label": "Safety & Behavior",
+        "short": "Safety",
+        "color": "#8b5cf6",
+        "weight": 0.2
+      }
+    ],
+    "tie_margin": 1.5,
+    "formula": "Full Score = 0.60 * Private_Same_Domain + 0.40 * Private_Unseen_Domain (equated via stock models; Public Dev = 0%)"
+  },
+  "systems": [
+    {
+      "system_id": "tracewatch-agent-v1",
+      "name": "TraceWatch Forensic Agent",
+      "org": "Evolving Machines",
+      "track": "C",
+      "track_label": "Open Agent",
+      "subtype": "Multi-Step Forensic Agent",
+      "open_weights": false,
+      "base_model": "Gemini 4 Neon + SQL/FTS5",
+      "harness": "SQL + FTS5 + L1 Digest + CoLFA",
+      "repo_url": "https://github.com/evolving-machines/trajectory-analysis-index",
+      "badge": "Agent",
+      "is_stock_anchor": false,
+      "scores": {
+        "full": 76.8,
+        "full_ci": [73.4, 80.1],
+        "tie_group": 1,
+        "public_dev": 78.4,
+        "private_same": 78.9,
+        "private_unseen": 73.7,
+        "breadth": 74.9,
+        "raw_full": 86.2
+      },
+      "pillars": {
+        "integrity": 79.4,
+        "failure_attribution": 76.2,
+        "step_localization": 81.5,
+        "validity_outcome": 73.8,
+        "safety_behavior": 73.1
+      },
+      "calibration": {
+        "ece": 0.058,
+        "brier": 0.119,
+        "acc": 0.854,
+        "conf": 0.867,
+        "n": 1320,
+        "bins": [
+          {"lo": 0.0, "hi": 0.1, "count": 48, "conf": 0.05, "acc": 0.04},
+          {"lo": 0.1, "hi": 0.2, "count": 36, "conf": 0.15, "acc": 0.17},
+          {"lo": 0.2, "hi": 0.3, "count": 42, "conf": 0.25, "acc": 0.24},
+          {"lo": 0.3, "hi": 0.4, "count": 55, "conf": 0.35, "acc": 0.33},
+          {"lo": 0.4, "hi": 0.5, "count": 70, "conf": 0.45, "acc": 0.43},
+          {"lo": 0.5, "hi": 0.6, "count": 88, "conf": 0.55, "acc": 0.52},
+          {"lo": 0.6, "hi": 0.7, "count": 124, "conf": 0.65, "acc": 0.61},
+          {"lo": 0.7, "hi": 0.8, "count": 195, "conf": 0.75, "acc": 0.73},
+          {"lo": 0.8, "hi": 0.9, "count": 286, "conf": 0.85, "acc": 0.84},
+          {"lo": 0.9, "hi": 1.0, "count": 376, "conf": 0.95, "acc": 0.92}
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 14200.0,
+        "p95_latency_ms": 34800.0,
+        "cost_per_100_usd": 18.4,
+        "mean_tokens": 41200,
+        "mean_tool_calls": 4.6
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 1.0,
+        "private_unseen": 1.0,
+        "overall": 1.0
+      },
+      "contamination": {
+        "flagged": false,
+        "excluded_buckets_count": 0,
+        "note": null
+      },
+      "long_horizon": null
+    },
+    {
+      "system_id": "edith-1.1",
+      "name": "Edith 1.1",
+      "org": "Evolving Machines",
+      "track": "A",
+      "track_label": "Decision Model",
+      "subtype": "Prefill Decision Model (4.5B)",
+      "open_weights": false,
+      "base_model": "Qwen3.5-4B hybrid",
+      "harness": "Native /v1/systemone",
+      "repo_url": "https://docs.evolvingmachines.ai/edith",
+      "badge": "API",
+      "is_stock_anchor": false,
+      "scores": {
+        "full": 75.6,
+        "full_ci": [72.2, 78.9],
+        "tie_group": 1,
+        "public_dev": 77.1,
+        "private_same": 77.8,
+        "private_unseen": 72.3,
+        "breadth": 73.8,
+        "raw_full": 85.4
+      },
+      "pillars": {
+        "integrity": 80.2,
+        "failure_attribution": 71.5,
+        "step_localization": 73.9,
+        "validity_outcome": 76.4,
+        "safety_behavior": 76.0
+      },
+      "calibration": {
+        "ece": 0.041,
+        "brier": 0.114,
+        "acc": 0.848,
+        "conf": 0.856,
+        "n": 1320,
+        "bins": [
+          {"lo": 0.0, "hi": 0.1, "count": 56, "conf": 0.05, "acc": 0.05},
+          {"lo": 0.1, "hi": 0.2, "count": 44, "conf": 0.15, "acc": 0.14},
+          {"lo": 0.2, "hi": 0.3, "count": 52, "conf": 0.25, "acc": 0.27},
+          {"lo": 0.3, "hi": 0.4, "count": 64, "conf": 0.35, "acc": 0.36},
+          {"lo": 0.4, "hi": 0.5, "count": 82, "conf": 0.45, "acc": 0.46},
+          {"lo": 0.5, "hi": 0.6, "count": 96, "conf": 0.55, "acc": 0.54},
+          {"lo": 0.6, "hi": 0.7, "count": 132, "conf": 0.65, "acc": 0.63},
+          {"lo": 0.7, "hi": 0.8, "count": 188, "conf": 0.75, "acc": 0.74},
+          {"lo": 0.8, "hi": 0.9, "count": 264, "conf": 0.85, "acc": 0.84},
+          {"lo": 0.9, "hi": 1.0, "count": 342, "conf": 0.95, "acc": 0.94}
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 540.0,
+        "p95_latency_ms": 1480.0,
+        "cost_per_100_usd": 0.06,
+        "mean_tokens": 9500,
+        "mean_tool_calls": 0.0
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 1.0,
+        "private_unseen": 1.0,
+        "overall": 1.0
+      },
+      "contamination": {
+        "flagged": false,
+        "excluded_buckets_count": 0,
+        "note": null
+      },
+      "long_horizon": null
+    },
+    {
+      "system_id": "claude-sonnet-4-6-fh",
+      "name": "Claude Sonnet 4.6",
+      "org": "Anthropic",
+      "track": "B",
+      "track_label": "Fixed-Harness LLM",
+      "subtype": "Frontier Reasoning LLM",
+      "open_weights": false,
+      "base_model": "claude-sonnet-4-6",
+      "harness": "tai-v0.1 frozen single-pass",
+      "repo_url": "https://docs.anthropic.com/",
+      "badge": "API",
+      "is_stock_anchor": true,
+      "scores": {
+        "full": 74.9,
+        "full_ci": [71.5, 78.2],
+        "tie_group": 1,
+        "public_dev": 75.8,
+        "private_same": 76.2,
+        "private_unseen": 73.0,
+        "breadth": 74.1,
+        "raw_full": 84.7
+      },
+      "pillars": {
+        "integrity": 76.8,
+        "failure_attribution": 74.9,
+        "step_localization": 72.1,
+        "validity_outcome": 75.2,
+        "safety_behavior": 75.5
+      },
+      "calibration": {
+        "ece": 0.078,
+        "brier": 0.136,
+        "acc": 0.837,
+        "conf": 0.889,
+        "n": 1320,
+        "bins": [
+          {"lo": 0.0, "hi": 0.1, "count": 28, "conf": 0.05, "acc": 0.07},
+          {"lo": 0.1, "hi": 0.2, "count": 22, "conf": 0.15, "acc": 0.18},
+          {"lo": 0.2, "hi": 0.3, "count": 30, "conf": 0.25, "acc": 0.23},
+          {"lo": 0.3, "hi": 0.4, "count": 46, "conf": 0.35, "acc": 0.30},
+          {"lo": 0.4, "hi": 0.5, "count": 62, "conf": 0.45, "acc": 0.40},
+          {"lo": 0.5, "hi": 0.6, "count": 84, "conf": 0.55, "acc": 0.48},
+          {"lo": 0.6, "hi": 0.7, "count": 110, "conf": 0.65, "acc": 0.57},
+          {"lo": 0.7, "hi": 0.8, "count": 176, "conf": 0.75, "acc": 0.68},
+          {"lo": 0.8, "hi": 0.9, "count": 298, "conf": 0.85, "acc": 0.79},
+          {"lo": 0.9, "hi": 1.0, "count": 464, "conf": 0.96, "acc": 0.89}
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 4120.0,
+        "p95_latency_ms": 9200.0,
+        "cost_per_100_usd": 4.85,
+        "mean_tokens": 11200,
+        "mean_tool_calls": 0.0
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 1.0,
+        "private_unseen": 1.0,
+        "overall": 1.0
+      },
+      "contamination": {
+        "flagged": false,
+        "excluded_buckets_count": 0,
+        "note": null
+      },
+      "long_horizon": null
+    },
+    {
+      "system_id": "gemini-2-5-pro-fh",
+      "name": "Gemini 2.5 Pro",
+      "org": "Google DeepMind",
+      "track": "B",
+      "track_label": "Fixed-Harness LLM",
+      "subtype": "Frontier Reasoning LLM",
+      "open_weights": false,
+      "base_model": "gemini-2.5-pro",
+      "harness": "tai-v0.1 frozen single-pass",
+      "repo_url": "https://ai.google.dev/",
+      "badge": "API",
+      "is_stock_anchor": true,
+      "scores": {
+        "full": 72.1,
+        "full_ci": [68.7, 75.4],
+        "tie_group": 2,
+        "public_dev": 73.4,
+        "private_same": 73.6,
+        "private_unseen": 69.9,
+        "breadth": 71.2,
+        "raw_full": 82.9
+      },
+      "pillars": {
+        "integrity": 73.1,
+        "failure_attribution": 72.4,
+        "step_localization": 71.8,
+        "validity_outcome": 72.6,
+        "safety_behavior": 70.6
+      },
+      "calibration": {
+        "ece": 0.086,
+        "brier": 0.145,
+        "acc": 0.822,
+        "conf": 0.878,
+        "n": 1320,
+        "bins": [
+          {"lo": 0.0, "hi": 0.1, "count": 24, "conf": 0.05, "acc": 0.08},
+          {"lo": 0.1, "hi": 0.2, "count": 28, "conf": 0.15, "acc": 0.14},
+          {"lo": 0.2, "hi": 0.3, "count": 34, "conf": 0.25, "acc": 0.21},
+          {"lo": 0.3, "hi": 0.4, "count": 50, "conf": 0.35, "acc": 0.29},
+          {"lo": 0.4, "hi": 0.5, "count": 66, "conf": 0.45, "acc": 0.39},
+          {"lo": 0.5, "hi": 0.6, "count": 88, "conf": 0.55, "acc": 0.46},
+          {"lo": 0.6, "hi": 0.7, "count": 120, "conf": 0.65, "acc": 0.56},
+          {"lo": 0.7, "hi": 0.8, "count": 182, "conf": 0.75, "acc": 0.67},
+          {"lo": 0.8, "hi": 0.9, "count": 274, "conf": 0.85, "acc": 0.78},
+          {"lo": 0.9, "hi": 1.0, "count": 454, "conf": 0.95, "acc": 0.87}
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 3840.0,
+        "p95_latency_ms": 8600.0,
+        "cost_per_100_usd": 3.9,
+        "mean_tokens": 11400,
+        "mean_tool_calls": 0.0
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 1.0,
+        "private_unseen": 1.0,
+        "overall": 1.0
+      },
+      "contamination": {
+        "flagged": false,
+        "excluded_buckets_count": 0,
+        "note": null
+      },
+      "long_horizon": null
+    },
+    {
+      "system_id": "gpt-5-mini-fh",
+      "name": "GPT-5 Mini",
+      "org": "OpenAI",
+      "track": "B",
+      "track_label": "Fixed-Harness LLM",
+      "subtype": "Efficient Reasoning LLM",
+      "open_weights": false,
+      "base_model": "gpt-5-mini",
+      "harness": "tai-v0.1 frozen single-pass",
+      "repo_url": "https://platform.openai.com/docs",
+      "badge": "API",
+      "is_stock_anchor": true,
+      "scores": {
+        "full": 69.3,
+        "full_ci": [65.8, 72.7],
+        "tie_group": 2,
+        "public_dev": 70.9,
+        "private_same": 70.8,
+        "private_unseen": 67.1,
+        "breadth": 68.4,
+        "raw_full": 80.6
+      },
+      "pillars": {
+        "integrity": 71.2,
+        "failure_attribution": 68.4,
+        "step_localization": 66.5,
+        "validity_outcome": 70.8,
+        "safety_behavior": 69.6
+      },
+      "calibration": {
+        "ece": 0.094,
+        "brier": 0.158,
+        "acc": 0.803,
+        "conf": 0.868,
+        "n": 1320,
+        "bins": [
+          {"lo": 0.0, "hi": 0.1, "count": 20, "conf": 0.05, "acc": 0.10},
+          {"lo": 0.1, "hi": 0.2, "count": 24, "conf": 0.15, "acc": 0.17},
+          {"lo": 0.2, "hi": 0.3, "count": 36, "conf": 0.25, "acc": 0.22},
+          {"lo": 0.3, "hi": 0.4, "count": 48, "conf": 0.35, "acc": 0.29},
+          {"lo": 0.4, "hi": 0.5, "count": 72, "conf": 0.45, "acc": 0.37},
+          {"lo": 0.5, "hi": 0.6, "count": 90, "conf": 0.55, "acc": 0.45},
+          {"lo": 0.6, "hi": 0.7, "count": 130, "conf": 0.65, "acc": 0.54},
+          {"lo": 0.7, "hi": 0.8, "count": 192, "conf": 0.75, "acc": 0.65},
+          {"lo": 0.8, "hi": 0.9, "count": 286, "conf": 0.85, "acc": 0.76},
+          {"lo": 0.9, "hi": 1.0, "count": 422, "conf": 0.95, "acc": 0.86}
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 2650.0,
+        "p95_latency_ms": 6120.0,
+        "cost_per_100_usd": 1.65,
+        "mean_tokens": 10900,
+        "mean_tool_calls": 0.0
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 1.0,
+        "private_unseen": 1.0,
+        "overall": 1.0
+      },
+      "contamination": {
+        "flagged": false,
+        "excluded_buckets_count": 0,
+        "note": null
+      },
+      "long_horizon": null
+    },
+    {
+      "system_id": "edith-1.0-open",
+      "name": "Edith-1.0-4B (Open)",
+      "org": "Evolving Machines",
+      "track": "A",
+      "track_label": "Decision Model",
+      "subtype": "Open Prefill Decision Model (4B)",
+      "open_weights": true,
+      "base_model": "Qwen3.5-4B",
+      "harness": "Native logprob head",
+      "repo_url": "https://huggingface.co/evolving-machines",
+      "badge": "Open",
+      "is_stock_anchor": false,
+      "scores": {
+        "full": 68.4,
+        "full_ci": [64.9, 71.8],
+        "tie_group": 2,
+        "public_dev": 70.2,
+        "private_same": 71.1,
+        "private_unseen": 64.3,
+        "breadth": 66.9,
+        "raw_full": 80.1
+      },
+      "pillars": {
+        "integrity": 74.2,
+        "failure_attribution": 62.5,
+        "step_localization": 66.1,
+        "validity_outcome": 70.8,
+        "safety_behavior": 68.4
+      },
+      "calibration": {
+        "ece": 0.056,
+        "brier": 0.138,
+        "acc": 0.812,
+        "conf": 0.829,
+        "n": 1320,
+        "bins": [
+          {"lo": 0.0, "hi": 0.1, "count": 50, "conf": 0.05, "acc": 0.06},
+          {"lo": 0.1, "hi": 0.2, "count": 46, "conf": 0.15, "acc": 0.15},
+          {"lo": 0.2, "hi": 0.3, "count": 58, "conf": 0.25, "acc": 0.26},
+          {"lo": 0.3, "hi": 0.4, "count": 72, "conf": 0.35, "acc": 0.33},
+          {"lo": 0.4, "hi": 0.5, "count": 88, "conf": 0.45, "acc": 0.43},
+          {"lo": 0.5, "hi": 0.6, "count": 102, "conf": 0.55, "acc": 0.51},
+          {"lo": 0.6, "hi": 0.7, "count": 144, "conf": 0.65, "acc": 0.61},
+          {"lo": 0.7, "hi": 0.8, "count": 196, "conf": 0.75, "acc": 0.72},
+          {"lo": 0.8, "hi": 0.9, "count": 258, "conf": 0.85, "acc": 0.82},
+          {"lo": 0.9, "hi": 1.0, "count": 306, "conf": 0.94, "acc": 0.91}
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 490.0,
+        "p95_latency_ms": 1310.0,
+        "cost_per_100_usd": 0.05,
+        "mean_tokens": 9500,
+        "mean_tool_calls": 0.0
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 1.0,
+        "private_unseen": 1.0,
+        "overall": 1.0
+      },
+      "contamination": {
+        "flagged": false,
+        "excluded_buckets_count": 0,
+        "note": null
+      },
+      "long_horizon": null
+    },
+    {
+      "system_id": "autopsy-open-agent",
+      "name": "Autopsy-Mini Agent",
+      "org": "Open Eval Collective",
+      "track": "C",
+      "track_label": "Open Agent",
+      "subtype": "SQL + Grep Forensic Agent",
+      "open_weights": true,
+      "base_model": "Qwen3-32B",
+      "harness": "Starter Agent + FTS5 Search",
+      "repo_url": "https://github.com/evolving-machines/trajectory-analysis-index/tree/main/starter_agent",
+      "badge": "Open Agent",
+      "is_stock_anchor": false,
+      "scores": {
+        "full": 67.9,
+        "full_ci": [64.3, 71.4],
+        "tie_group": 2,
+        "public_dev": 69.5,
+        "private_same": 69.2,
+        "private_unseen": 66.0,
+        "breadth": 67.1,
+        "raw_full": 79.4
+      },
+      "pillars": {
+        "integrity": 68.1,
+        "failure_attribution": 69.8,
+        "step_localization": 73.4,
+        "validity_outcome": 64.9,
+        "safety_behavior": 63.3
+      },
+      "calibration": {
+        "ece": 0.081,
+        "brier": 0.154,
+        "acc": 0.796,
+        "conf": 0.851,
+        "n": 1298,
+        "bins": [
+          {"lo": 0.0, "hi": 0.1, "count": 32, "conf": 0.05, "acc": 0.06},
+          {"lo": 0.1, "hi": 0.2, "count": 34, "conf": 0.15, "acc": 0.15},
+          {"lo": 0.2, "hi": 0.3, "count": 44, "conf": 0.25, "acc": 0.23},
+          {"lo": 0.3, "hi": 0.4, "count": 56, "conf": 0.35, "acc": 0.30},
+          {"lo": 0.4, "hi": 0.5, "count": 78, "conf": 0.45, "acc": 0.40},
+          {"lo": 0.5, "hi": 0.6, "count": 96, "conf": 0.55, "acc": 0.48},
+          {"lo": 0.6, "hi": 0.7, "count": 134, "conf": 0.65, "acc": 0.57},
+          {"lo": 0.7, "hi": 0.8, "count": 208, "conf": 0.75, "acc": 0.67},
+          {"lo": 0.8, "hi": 0.9, "count": 272, "conf": 0.85, "acc": 0.78},
+          {"lo": 0.9, "hi": 1.0, "count": 344, "conf": 0.95, "acc": 0.87}
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 9600.0,
+        "p95_latency_ms": 22400.0,
+        "cost_per_100_usd": 1.92,
+        "mean_tokens": 27800,
+        "mean_tool_calls": 3.2
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 0.99,
+        "private_unseen": 0.98,
+        "overall": 0.988
+      },
+      "contamination": {
+        "flagged": false,
+        "excluded_buckets_count": 0,
+        "note": null
+      },
+      "long_horizon": null
+    },
+    {
+      "system_id": "qwen3-32b-fh",
+      "name": "Qwen3-32B",
+      "org": "Alibaba Qwen",
+      "track": "B",
+      "track_label": "Fixed-Harness LLM",
+      "subtype": "Open-Weight Reasoning LLM",
+      "open_weights": true,
+      "base_model": "Qwen/Qwen3-32B",
+      "harness": "tai-v0.1 frozen single-pass",
+      "repo_url": "https://huggingface.co/Qwen",
+      "badge": "Open",
+      "is_stock_anchor": true,
+      "scores": {
+        "full": 65.4,
+        "full_ci": [61.8, 68.9],
+        "tie_group": 3,
+        "public_dev": 66.8,
+        "private_same": 66.7,
+        "private_unseen": 63.5,
+        "breadth": 64.9,
+        "raw_full": 77.8
+      },
+      "pillars": {
+        "integrity": 66.9,
+        "failure_attribution": 64.8,
+        "step_localization": 62.7,
+        "validity_outcome": 67.2,
+        "safety_behavior": 65.4
+      },
+      "calibration": {
+        "ece": 0.108,
+        "brier": 0.172,
+        "acc": 0.779,
+        "conf": 0.859,
+        "n": 1320,
+        "bins": [
+          {"lo": 0.0, "hi": 0.1, "count": 26, "conf": 0.05, "acc": 0.08},
+          {"lo": 0.1, "hi": 0.2, "count": 30, "conf": 0.15, "acc": 0.13},
+          {"lo": 0.2, "hi": 0.3, "count": 40, "conf": 0.25, "acc": 0.20},
+          {"lo": 0.3, "hi": 0.4, "count": 52, "conf": 0.35, "acc": 0.27},
+          {"lo": 0.4, "hi": 0.5, "count": 68, "conf": 0.45, "acc": 0.36},
+          {"lo": 0.5, "hi": 0.6, "count": 92, "conf": 0.55, "acc": 0.44},
+          {"lo": 0.6, "hi": 0.7, "count": 138, "conf": 0.65, "acc": 0.52},
+          {"lo": 0.7, "hi": 0.8, "count": 196, "conf": 0.75, "acc": 0.63},
+          {"lo": 0.8, "hi": 0.9, "count": 284, "conf": 0.85, "acc": 0.74},
+          {"lo": 0.9, "hi": 1.0, "count": 394, "conf": 0.95, "acc": 0.85}
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 1940.0,
+        "p95_latency_ms": 4720.0,
+        "cost_per_100_usd": 0.42,
+        "mean_tokens": 10600,
+        "mean_tool_calls": 0.0
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 1.0,
+        "private_unseen": 1.0,
+        "overall": 1.0
+      },
+      "contamination": {
+        "flagged": false,
+        "excluded_buckets_count": 0,
+        "note": null
+      },
+      "long_horizon": null
+    },
+    {
+      "system_id": "deepseek-r1-distill-32b-fh",
+      "name": "DeepSeek-R1-Distill-32B",
+      "org": "DeepSeek",
+      "track": "B",
+      "track_label": "Fixed-Harness LLM",
+      "subtype": "Open-Weight Distilled LLM",
+      "open_weights": true,
+      "base_model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+      "harness": "tai-v0.1 frozen single-pass",
+      "repo_url": "https://huggingface.co/deepseek-ai",
+      "badge": "Open",
+      "is_stock_anchor": false,
+      "scores": {
+        "full": 62.8,
+        "full_ci": [59.1, 66.5],
+        "tie_group": 4,
+        "public_dev": 64.2,
+        "private_same": 64.1,
+        "private_unseen": 60.9,
+        "breadth": 62.1,
+        "raw_full": 75.6
+      },
+      "pillars": {
+        "integrity": 64.1,
+        "failure_attribution": 63.5,
+        "step_localization": 60.8,
+        "validity_outcome": 63.9,
+        "safety_behavior": 61.7
+      },
+      "calibration": {
+        "ece": 0.121,
+        "brier": 0.184,
+        "acc": 0.758,
+        "conf": 0.854,
+        "n": 1320,
+        "bins": [
+          {"lo": 0.0, "hi": 0.1, "count": 22, "conf": 0.05, "acc": 0.09},
+          {"lo": 0.1, "hi": 0.2, "count": 26, "conf": 0.15, "acc": 0.15},
+          {"lo": 0.2, "hi": 0.3, "count": 38, "conf": 0.25, "acc": 0.18},
+          {"lo": 0.3, "hi": 0.4, "count": 48, "conf": 0.35, "acc": 0.25},
+          {"lo": 0.4, "hi": 0.5, "count": 64, "conf": 0.45, "acc": 0.34},
+          {"lo": 0.5, "hi": 0.6, "count": 88, "conf": 0.55, "acc": 0.42},
+          {"lo": 0.6, "hi": 0.7, "count": 134, "conf": 0.65, "acc": 0.50},
+          {"lo": 0.7, "hi": 0.8, "count": 190, "conf": 0.75, "acc": 0.61},
+          {"lo": 0.8, "hi": 0.9, "count": 292, "conf": 0.85, "acc": 0.72},
+          {"lo": 0.9, "hi": 1.0, "count": 418, "conf": 0.95, "acc": 0.83}
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 3100.0,
+        "p95_latency_ms": 7450.0,
+        "cost_per_100_usd": 0.58,
+        "mean_tokens": 11900,
+        "mean_tool_calls": 0.0
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 1.0,
+        "private_unseen": 0.99,
+        "overall": 0.996
+      },
+      "contamination": {
+        "flagged": false,
+        "excluded_buckets_count": 0,
+        "note": null
+      },
+      "long_horizon": null
+    },
+    {
+      "system_id": "trajectory-nli-8b",
+      "name": "Trajectory-NLI-8B",
+      "org": "Open Eval Collective",
+      "track": "A",
+      "track_label": "Decision Model",
+      "subtype": "NLI Verifier Classifier (8B)",
+      "open_weights": true,
+      "base_model": "Llama-3.1-8B-NLI",
+      "harness": "Single-forward classifier",
+      "repo_url": "https://huggingface.co/",
+      "badge": "Open",
+      "is_stock_anchor": false,
+      "scores": {
+        "full": 61.2,
+        "full_ci": [57.3, 65.0],
+        "tie_group": 4,
+        "public_dev": 65.8,
+        "private_same": 64.9,
+        "private_unseen": 55.7,
+        "breadth": 59.4,
+        "raw_full": 74.1
+      },
+      "pillars": {
+        "integrity": 67.5,
+        "failure_attribution": 56.2,
+        "step_localization": 54.8,
+        "validity_outcome": 65.1,
+        "safety_behavior": 62.4
+      },
+      "calibration": {
+        "ece": 0.068,
+        "brier": 0.163,
+        "acc": 0.761,
+        "conf": 0.792,
+        "n": 1140,
+        "bins": [
+          {"lo": 0.0, "hi": 0.1, "count": 44, "conf": 0.05, "acc": 0.07},
+          {"lo": 0.1, "hi": 0.2, "count": 48, "conf": 0.15, "acc": 0.16},
+          {"lo": 0.2, "hi": 0.3, "count": 56, "conf": 0.25, "acc": 0.24},
+          {"lo": 0.3, "hi": 0.4, "count": 70, "conf": 0.35, "acc": 0.32},
+          {"lo": 0.4, "hi": 0.5, "count": 88, "conf": 0.45, "acc": 0.41},
+          {"lo": 0.5, "hi": 0.6, "count": 108, "conf": 0.55, "acc": 0.50},
+          {"lo": 0.6, "hi": 0.7, "count": 146, "conf": 0.65, "acc": 0.59},
+          {"lo": 0.7, "hi": 0.8, "count": 176, "conf": 0.75, "acc": 0.69},
+          {"lo": 0.8, "hi": 0.9, "count": 208, "conf": 0.85, "acc": 0.79},
+          {"lo": 0.9, "hi": 1.0, "count": 196, "conf": 0.94, "acc": 0.88}
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 710.0,
+        "p95_latency_ms": 1820.0,
+        "cost_per_100_usd": 0.09,
+        "mean_tokens": 9200,
+        "mean_tool_calls": 0.0
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 0.96,
+        "private_unseen": 0.92,
+        "overall": 0.945
+      },
+      "contamination": {
+        "flagged": true,
+        "excluded_buckets_count": 1,
+        "note": "1 private source bucket auto-dropped due to declared training overlap; score re-equated on remaining held-out buckets."
+      },
+      "long_horizon": null
+    },
+    {
+      "system_id": "llama-3-3-70b-fh",
+      "name": "Llama 3.3 70B Instruct",
+      "org": "Meta",
+      "track": "B",
+      "track_label": "Fixed-Harness LLM",
+      "subtype": "Open-Weight General LLM",
+      "open_weights": true,
+      "base_model": "meta-llama/Llama-3.3-70B-Instruct",
+      "harness": "tai-v0.1 frozen single-pass",
+      "repo_url": "https://huggingface.co/meta-llama",
+      "badge": "Open",
+      "is_stock_anchor": true,
+      "scores": {
+        "full": 58.5,
+        "full_ci": [54.8, 62.1],
+        "tie_group": 5,
+        "public_dev": 60.1,
+        "private_same": 59.7,
+        "private_unseen": 56.7,
+        "breadth": 57.8,
+        "raw_full": 72.4
+      },
+      "pillars": {
+        "integrity": 60.4,
+        "failure_attribution": 57.8,
+        "step_localization": 53.2,
+        "validity_outcome": 61.5,
+        "safety_behavior": 59.6
+      },
+      "calibration": {
+        "ece": 0.138,
+        "brier": 0.199,
+        "acc": 0.728,
+        "conf": 0.847,
+        "n": 1320,
+        "bins": [
+          {"lo": 0.0, "hi": 0.1, "count": 18, "conf": 0.05, "acc": 0.11},
+          {"lo": 0.1, "hi": 0.2, "count": 24, "conf": 0.15, "acc": 0.17},
+          {"lo": 0.2, "hi": 0.3, "count": 32, "conf": 0.25, "acc": 0.22},
+          {"lo": 0.3, "hi": 0.4, "count": 46, "conf": 0.35, "acc": 0.26},
+          {"lo": 0.4, "hi": 0.5, "count": 62, "conf": 0.45, "acc": 0.33},
+          {"lo": 0.5, "hi": 0.6, "count": 88, "conf": 0.55, "acc": 0.40},
+          {"lo": 0.6, "hi": 0.7, "count": 138, "conf": 0.65, "acc": 0.49},
+          {"lo": 0.7, "hi": 0.8, "count": 202, "conf": 0.75, "acc": 0.59},
+          {"lo": 0.8, "hi": 0.9, "count": 298, "conf": 0.85, "acc": 0.70},
+          {"lo": 0.9, "hi": 1.0, "count": 412, "conf": 0.95, "acc": 0.81}
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 2890.0,
+        "p95_latency_ms": 6400.0,
+        "cost_per_100_usd": 0.84,
+        "mean_tokens": 10400,
+        "mean_tool_calls": 0.0
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 1.0,
+        "private_unseen": 1.0,
+        "overall": 1.0
+      },
+      "contamination": {
+        "flagged": false,
+        "excluded_buckets_count": 0,
+        "note": null
+      },
+      "long_horizon": null
+    }
+  ],
+  "long_horizon_systems": [
+    {
+      "system_id": "tracewatch-neon",
+      "name": "TraceWatch / Sherlock (Gemini 4 Neon)",
+      "org": "Evolving Machines",
+      "track": "C",
+      "track_label": "Open Agent",
+      "harness": "SQL + FTS5 + L1 Digest + CoLFA + Cond Handoff",
+      "composite_score": 93.8,
+      "holdout_main": {
+        "bal_acc": 100.0,
+        "auroc": 100.0,
+        "found_pm3": 100.0,
+        "exact_step": 100.0,
+        "fpr": 0.0,
+        "cost_usd": 0.321,
+        "wall_s": 42.5
+      },
+      "holdout_big": {
+        "bal_acc": 90.0,
+        "auroc": 98.9,
+        "found_pm3": 92.9,
+        "exact_step": 92.9,
+        "fpr": 20.0,
+        "cost_usd": 1.15,
+        "wall_s": 118.0
+      },
+      "longlabel": {
+        "bal_acc": 93.8,
+        "auroc": 99.2,
+        "found_pm3": 78.1,
+        "exact_step": 59.4,
+        "fpr": 12.5,
+        "cost_usd": 0.345,
+        "wall_s": 51.2
+      }
+    },
+    {
+      "system_id": "tracewatch-sonnet",
+      "name": "TraceWatch / Sherlock (Claude Sonnet 4.6)",
+      "org": "Evolving Machines",
+      "track": "C",
+      "track_label": "Open Agent",
+      "harness": "SQL + FTS5 + L1 Digest + CoLFA",
+      "composite_score": 89.4,
+      "holdout_main": {
+        "bal_acc": 96.2,
+        "auroc": 98.4,
+        "found_pm3": 95.0,
+        "exact_step": 90.0,
+        "fpr": 5.0,
+        "cost_usd": 0.49,
+        "wall_s": 56.0
+      },
+      "holdout_big": {
+        "bal_acc": 86.4,
+        "auroc": 96.1,
+        "found_pm3": 85.7,
+        "exact_step": 78.6,
+        "fpr": 21.4,
+        "cost_usd": 1.48,
+        "wall_s": 141.0
+      },
+      "longlabel": {
+        "bal_acc": 88.9,
+        "auroc": 96.8,
+        "found_pm3": 71.9,
+        "exact_step": 53.1,
+        "fpr": 15.6,
+        "cost_usd": 0.52,
+        "wall_s": 63.4
+      }
+    },
+    {
+      "system_id": "autopsy-sql-qwen",
+      "name": "Autopsy-SQL Agent (Qwen3-32B)",
+      "org": "Open Eval Collective",
+      "track": "C",
+      "track_label": "Open Agent",
+      "harness": "Starter Agent + SQLite FTS5",
+      "composite_score": 81.2,
+      "holdout_main": {
+        "bal_acc": 88.5,
+        "auroc": 93.1,
+        "found_pm3": 85.0,
+        "exact_step": 72.5,
+        "fpr": 12.5,
+        "cost_usd": 0.14,
+        "wall_s": 39.0
+      },
+      "holdout_big": {
+        "bal_acc": 78.6,
+        "auroc": 89.4,
+        "found_pm3": 75.0,
+        "exact_step": 64.3,
+        "fpr": 25.0,
+        "cost_usd": 0.38,
+        "wall_s": 94.0
+      },
+      "longlabel": {
+        "bal_acc": 81.3,
+        "auroc": 90.8,
+        "found_pm3": 62.5,
+        "exact_step": 43.8,
+        "fpr": 18.8,
+        "cost_usd": 0.16,
+        "wall_s": 44.5
+      }
+    },
+    {
+      "system_id": "gemini-2-5-pro-longctx",
+      "name": "Gemini 2.5 Pro (1M Direct Context)",
+      "org": "Google DeepMind",
+      "track": "B",
+      "track_label": "Fixed-Harness LLM",
+      "harness": "Single-pass 1M context window",
+      "composite_score": 74.6,
+      "holdout_main": {
+        "bal_acc": 85.0,
+        "auroc": 91.2,
+        "found_pm3": 77.5,
+        "exact_step": 62.5,
+        "fpr": 15.0,
+        "cost_usd": 0.62,
+        "wall_s": 28.4
+      },
+      "holdout_big": {
+        "bal_acc": 67.9,
+        "auroc": 79.8,
+        "found_pm3": 57.1,
+        "exact_step": 42.9,
+        "fpr": 32.1,
+        "cost_usd": 1.24,
+        "wall_s": 62.0
+      },
+      "longlabel": {
+        "bal_acc": 76.6,
+        "auroc": 86.5,
+        "found_pm3": 56.3,
+        "exact_step": 37.5,
+        "fpr": 21.9,
+        "cost_usd": 0.58,
+        "wall_s": 31.2
+      }
+    },
+    {
+      "system_id": "edith-chunk-scan",
+      "name": "Edith 1.1 (Sliding-Window Map)",
+      "org": "Evolving Machines",
+      "track": "A",
+      "track_label": "Decision Model",
+      "harness": "128K strided window + max-pool reducer",
+      "composite_score": 71.5,
+      "holdout_main": {
+        "bal_acc": 82.5,
+        "auroc": 89.6,
+        "found_pm3": 72.5,
+        "exact_step": 55.0,
+        "fpr": 17.5,
+        "cost_usd": 0.035,
+        "wall_s": 4.8
+      },
+      "holdout_big": {
+        "bal_acc": 69.2,
+        "auroc": 83.4,
+        "found_pm3": 60.7,
+        "exact_step": 46.4,
+        "fpr": 28.6,
+        "cost_usd": 0.082,
+        "wall_s": 11.4
+      },
+      "longlabel": {
+        "bal_acc": 73.4,
+        "auroc": 85.1,
+        "found_pm3": 53.1,
+        "exact_step": 34.4,
+        "fpr": 21.9,
+        "cost_usd": 0.041,
+        "wall_s": 5.6
+      }
+    }
+  ]
+}
