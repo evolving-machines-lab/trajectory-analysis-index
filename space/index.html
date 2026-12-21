@@ -942,14 +942,14 @@
         });
       }
 
-      // Score (x) by false positive rate (y, 0% at the top); bubble size = cost. Top right is best.
+      // Score (y) by false positive rate (x, 0% at the right); bubble size = cost. Top right is best.
       function renderFprBubble(opts) {
         var svg = document.getElementById(opts.svgId);
         var wrap = document.getElementById(opts.wrapId);
         var tooltip = document.getElementById(opts.tooltipId);
         if (!svg || !wrap) return;
         var W = 640, H = 300;
-        var pad = { top: 14, right: 16, bottom: 44, left: 56 };
+        var pad = { top: 14, right: 16, bottom: 44, left: 48 };
         var plotW = W - pad.left - pad.right, plotH = H - pad.top - pad.bottom;
         var pts = opts.points.filter(function (p) { return p.x != null && p.fpr != null && Number.isFinite(p.x) && Number.isFinite(p.fpr); });
         if (!pts.length) {
@@ -959,11 +959,11 @@
         function ext(f) { var v = pts.map(f); return [Math.min.apply(null, v), Math.max.apply(null, v)]; }
         var xe = ext(function (p) { return p.x; });
         var span = Math.max(xe[1] - xe[0], 10);
-        var xLo = Math.max(0, xe[0] - span * 0.10), xHi = Math.min(104, xe[1] + span * 0.12);
+        var sLo = Math.max(0, xe[0] - span * 0.22), sHi = Math.min(106, xe[1] + span * 0.14);
         var fMax = Math.max(ext(function (p) { return p.fpr; })[1], 5);
-        var fLo = -fMax * 0.13, fHi = fMax * 1.14;
-        var X = function (v) { return pad.left + ((v - xLo) / (xHi - xLo)) * plotW; };
-        var Y = function (v) { return pad.top + ((v - fLo) / (fHi - fLo)) * plotH; };
+        var fLo = -fMax * 0.09, fHi = fMax * 1.12;
+        var X = function (fpr) { return pad.left + ((fHi - fpr) / (fHi - fLo)) * plotW; };
+        var Y = function (score) { return pad.top + ((sHi - score) / (sHi - sLo)) * plotH; };
 
         // Radius grows with log cost; free systems get the smallest bubble.
         var costs = pts.map(function (p) { return p.cost; }).filter(function (c) { return c > 0; });
@@ -975,17 +975,17 @@
         };
 
         var parts = [];
+        var sStep = (sHi - sLo) > 30 ? 10 : ((sHi - sLo) > 12 ? 5 : 2);
+        for (var sv = Math.ceil(sLo / sStep) * sStep; sv <= Math.min(100, sHi); sv += sStep) {
+          var gy = Y(sv).toFixed(1);
+          parts.push('<line x1="' + pad.left + '" y1="' + gy + '" x2="' + (W - pad.right) + '" y2="' + gy + '" stroke="var(--chart-grid)" stroke-width="1" />');
+          parts.push('<text x="' + (pad.left - 8) + '" y="' + (Y(sv) + 3.5).toFixed(1) + '" text-anchor="end" class="svg-axis-text">' + sv + '</text>');
+        }
         var fStep = fMax > 24 ? 10 : 5;
         for (var f = 0; f <= fHi; f += fStep) {
-          var gy = Y(f).toFixed(1);
-          parts.push('<line x1="' + pad.left + '" y1="' + gy + '" x2="' + (W - pad.right) + '" y2="' + gy + '" stroke="' + (f === 0 ? 'var(--chart-axis)' : 'var(--chart-grid)') + '" stroke-width="' + (f === 0 ? 1.4 : 1) + '" />');
-          parts.push('<text x="' + (pad.left - 8) + '" y="' + (Y(f) + 3.5).toFixed(1) + '" text-anchor="end" class="svg-axis-text">' + f + '%</text>');
-        }
-        var xStep = (xHi - xLo) > 30 ? 10 : ((xHi - xLo) > 12 ? 5 : 2);
-        for (var x = Math.ceil(xLo / xStep) * xStep; x <= Math.min(100, xHi); x += xStep) {
-          var gx = X(x).toFixed(1);
-          parts.push('<line x1="' + gx + '" y1="' + pad.top + '" x2="' + gx + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3" />');
-          parts.push('<text x="' + gx + '" y="' + (pad.top + plotH + 17) + '" text-anchor="middle" class="svg-axis-text">' + x + '</text>');
+          var gx = X(f).toFixed(1);
+          parts.push('<line x1="' + gx + '" y1="' + pad.top + '" x2="' + gx + '" y2="' + (pad.top + plotH) + '" stroke="' + (f === 0 ? 'var(--chart-axis)' : 'var(--chart-grid)') + '" stroke-width="' + (f === 0 ? 1.4 : 1) + '"' + (f === 0 ? '' : ' stroke-dasharray="3,3"') + ' />');
+          parts.push('<text x="' + gx + '" y="' + (pad.top + plotH + 17) + '" text-anchor="middle" class="svg-axis-text">' + f + '%</text>');
         }
         parts.push('<line x1="' + pad.left + '" y1="' + (pad.top + plotH) + '" x2="' + (W - pad.right) + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-axis)" stroke-width="2" />');
         parts.push('<line x1="' + pad.left + '" y1="' + pad.top + '" x2="' + pad.left + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-axis)" stroke-width="2" />');
@@ -1001,23 +1001,22 @@
         var onF = {};
         frontier.forEach(function (p) { onF[p.id] = true; });
         if (frontier.length > 1) {
-          parts.push('<path d="' + frontier.map(function (p, i) { return (i ? 'L ' : 'M ') + X(p.x).toFixed(1) + ' ' + Y(p.fpr).toFixed(1); }).join(' ') + '" fill="none" stroke="var(--chart-frontier)" stroke-width="2" stroke-dasharray="6,4" />');
+          parts.push('<path d="' + frontier.map(function (p, i) { return (i ? 'L ' : 'M ') + X(p.fpr).toFixed(1) + ' ' + Y(p.x).toFixed(1); }).join(' ') + '" fill="none" stroke="var(--chart-frontier)" stroke-width="2" stroke-dasharray="6,4" />');
         }
         // Largest first, so small bubbles stay on top and hoverable.
         pts.slice().sort(function (a, b) { return R(b.cost) - R(a.cost); }).forEach(function (p) {
-          parts.push('<circle class="pareto-point" data-id="' + escHtml(p.id) + '" cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.fpr).toFixed(1) + '" r="' + R(p.cost).toFixed(1) + '" fill="' + getTrackColor(p.track) + '" fill-opacity="' + (p.unranked ? 0.4 : 0.85) + '" stroke="var(--border)" stroke-width="2"' + (p.unranked ? ' stroke-dasharray="3,2"' : '') + ' />');
+          parts.push('<circle class="pareto-point" data-id="' + escHtml(p.id) + '" cx="' + X(p.fpr).toFixed(1) + '" cy="' + Y(p.x).toFixed(1) + '" r="' + R(p.cost).toFixed(1) + '" fill="' + getTrackColor(p.track) + '" fill-opacity="' + (p.unranked ? 0.4 : 0.85) + '" stroke="var(--border)" stroke-width="2"' + (p.unranked ? ' stroke-dasharray="3,2"' : '') + ' />');
         });
 
-        var boxes = pts.map(function (p) { var r = R(p.cost) + 1; return { x1: X(p.x) - r, x2: X(p.x) + r, y1: Y(p.fpr) - r, y2: Y(p.fpr) + r }; });
+        var boxes = pts.map(function (p) { var r = R(p.cost) + 1; return { x1: X(p.fpr) - r, x2: X(p.fpr) + r, y1: Y(p.x) - r, y2: Y(p.x) + r }; });
 
-        // Size key, bottom right (the worst corner to land in, so it stays clear): cheapest, middle and most expensive system.
+        // Size key, bottom left (the worst corner to land in, so it stays clear): cheapest, middle and most expensive system.
         if (costs.length > 2) {
           var key = [cLo, (cLo + cHi) / 2, cHi].map(function (lc) {
             var c = Math.pow(10, lc);
             return { r: R(c), lab: '$' + (c < 0.01 ? c.toFixed(4) : c.toFixed(2)) };
           });
-          var keyW = key.reduce(function (a, k) { return a + 2 * k.r + 12 + k.lab.length * 6.6; }, 0) + opts.costUnit.length * 6.6;
-          var kx = W - pad.right - keyW - 4, ky = pad.top + plotH - 20, kx0 = kx;
+          var kx = pad.left + 10, ky = pad.top + plotH - 18;
           key.forEach(function (k) {
             var kr = k.r, lab = k.lab;
             parts.push('<circle cx="' + (kx + kr).toFixed(1) + '" cy="' + ky + '" r="' + kr.toFixed(1) + '" fill="none" stroke="var(--border)" stroke-width="1.5" />');
@@ -1025,12 +1024,12 @@
             kx += 2 * kr + 12 + lab.length * 6.6;
           });
           parts.push('<text x="' + (kx + 1).toFixed(1) + '" y="' + (ky + 3.5) + '" class="svg-axis-text">' + escHtml(opts.costUnit) + '</text>');
-          boxes.push({ x1: kx0, x2: W, y1: ky - 16, y2: ky + 16 });
+          boxes.push({ x1: pad.left, x2: kx + opts.costUnit.length * 6.6, y1: ky - 16, y2: ky + 16 });
         }
 
         // Labels: frontier first, then by score; crowded points get a label further out on a leader line.
         pts.slice().sort(function (a, b) { return (onF[b.id] ? 1 : 0) - (onF[a.id] ? 1 : 0) || (a.unranked ? 1 : 0) - (b.unranked ? 1 : 0) || b.x - a.x; }).forEach(function (p) {
-          var cx = X(p.x), cy = Y(p.fpr), r = R(p.cost), w = p.shortName.length * 6.1 + 4;
+          var cx = X(p.fpr), cy = Y(p.x), r = R(p.cost), w = p.shortName.length * 6.1 + 4;
           var slots = [[r + 5, 4, 'start'], [-r - 5, 4, 'end'], [0, -r - 5, 'middle'], [0, r + 13, 'middle'], [r + 2, -r - 1, 'start'], [-r - 2, -r - 1, 'end'], [r + 2, r + 9, 'start'], [-r - 2, r + 9, 'end']];
           var near = slots.length;
           [24, 38, 52, 66].forEach(function (d) {
@@ -1076,7 +1075,7 @@
           formatXTick = function (v) { return v < 1000 ? Math.round(v) + 'ms' : (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 's'; };
           getX = function (s) { return s.efficiency ? s.efficiency.median_latency_ms : null; };
         } else if (axis === 'fpr') {
-          xTitle = 'Score';
+          xTitle = 'Core FPR (lower is better)';
         } else {
           xTitle = 'Expected Calibration Error (ECE)';
           isLog = false;
@@ -1123,7 +1122,7 @@
           isLog: isLog,
           xTitle: xTitle,
           costUnit: '/ 100 traces',
-          yTitle: isBubble ? 'Core FPR (lower is better)' : 'Full Score',
+          yTitle: isBubble ? 'Score' : 'Full Score',
           formatXTick: formatXTick,
           renderTooltip: function (pt) {
             var s = pt.raw;
@@ -1583,9 +1582,9 @@
           tooltipId: 'lh-pareto-tooltip',
           points: points,
           isLog: isLog,
-          xTitle: isLog ? 'Mean Cost ($ / trace, log)' : 'Composite Score',
+          xTitle: isLog ? 'Mean Cost ($ / trace, log)' : 'FPR (lower is better)',
           costUnit: '/ trace',
-          yTitle: isLog ? 'Composite Score' : 'FPR (lower is better)',
+          yTitle: 'Composite Score',
           formatXTick: function (v) { return v < 0.05 ? '$' + v.toFixed(3) : '$' + v.toFixed(2); },
           renderTooltip: function (pt) {
             var s = pt.raw;
