@@ -2,7 +2,7 @@
 title: Trajectory Analysis Index
 emoji: 🧭
 colorFrom: indigo
-colorTo: slate
+colorTo: gray
 sdk: static
 header: mini
 short_description: "Three-track benchmark for AI agent trajectory analysis"
