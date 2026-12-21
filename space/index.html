@@ -974,7 +974,9 @@
           return 4.5 + t * 10;
         };
 
-        var parts = [];
+        // Quadrants split at the middle of each axis; the top right is tinted as the best area.
+        var qx = pad.left + plotW / 2, qy = pad.top + plotH / 2, qr = W - pad.right, qb = pad.top + plotH;
+        var parts = ['<rect class="quad-best" x="' + qx + '" y="' + pad.top + '" width="' + plotW / 2 + '" height="' + plotH / 2 + '" />'];
         var sStep = (sHi - sLo) > 30 ? 10 : ((sHi - sLo) > 12 ? 5 : 2);
         for (var sv = Math.ceil(sLo / sStep) * sStep; sv <= Math.min(100, sHi); sv += sStep) {
           var gy = Y(sv).toFixed(1);
@@ -1026,6 +1028,25 @@
           parts.push('<text x="' + (kx + 1).toFixed(1) + '" y="' + (ky + 3.5) + '" class="svg-axis-text">' + escHtml(opts.costUnit) + '</text>');
           boxes.push({ x1: pad.left, x2: kx + opts.costUnit.length * 6.6, y1: ky - 16, y2: ky + 16 });
         }
+
+        parts.push('<path d="M ' + qx + ' ' + pad.top + ' V ' + qb + ' M ' + pad.left + ' ' + qy + ' H ' + qr + '" class="quad-line" />');
+        // Each quadrant name takes the first of its corners that no bubble covers.
+        [
+          ['BEST', 'quad-label quad-label-best', [[qr - 6, pad.top + 13, 'end'], [qx + 6, pad.top + 13, 'start'], [qr - 6, qy - 6, 'end'], [qx + 6, qy - 6, 'start']]],
+          ['STRONG, NOISY', 'quad-label', [[pad.left + 7, pad.top + 13, 'start'], [pad.left + 7, qy - 6, 'start'], [qx - 6, pad.top + 13, 'end']]],
+          ['QUIET, WEAK', 'quad-label', [[qr - 6, qb - 7, 'end'], [qx + 6, qb - 7, 'start'], [qr - 6, qy + 13, 'end'], [qx + 6, qy + 13, 'start']]],
+          ['NOISY, WEAK', 'quad-label', [[pad.left + 7, qy + 13, 'start'], [qx - 6, qy + 13, 'end'], [pad.left + 7, qb - 42, 'start']]]
+        ].forEach(function (q) {
+          var w = q[0].length * 6.4;
+          q[2].some(function (c) {
+            var x1 = c[2] === 'end' ? c[0] - w : c[0];
+            var bx = { x1: x1, x2: x1 + w, y1: c[1] - 9, y2: c[1] + 2 };
+            if (boxes.some(function (b) { return !(bx.x2 < b.x1 || bx.x1 > b.x2 || bx.y2 < b.y1 || bx.y1 > b.y2); })) return false;
+            boxes.push(bx);
+            parts.push('<text x="' + c[0] + '" y="' + c[1] + '" text-anchor="' + c[2] + '" class="' + q[1] + '">' + q[0] + '</text>');
+            return true;
+          });
+        });
 
         // Labels: frontier first, then by score; crowded points get a label further out on a leader line.
         pts.slice().sort(function (a, b) { return (onF[b.id] ? 1 : 0) - (onF[a.id] ? 1 : 0) || (a.unranked ? 1 : 0) - (b.unranked ? 1 : 0) || b.x - a.x; }).forEach(function (p) {
