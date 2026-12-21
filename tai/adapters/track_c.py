@@ -4,7 +4,7 @@ Includes:
   - HttpAgentAdapter: calls any submitter's `POST /v1/trajectory-eval` endpoint.
   - TraceForensicsDB: in-memory SQLite + FTS5 BM25 + deterministic CoLFA dedup & dependency graph.
   - TraceWatchSQLAgent: multi-turn forensic agent (up to 6 turns) using TraceForensicsDB tools.
-  - TwoStageGateAgent: fast Stage-1 decision gate (JevAdapter) escalating to TraceWatchSQLAgent.
+  - TwoStageGateAgent: fast Stage-1 decision gate (EdithAdapter) escalating to TraceWatchSQLAgent.
   - TraceSummaryAgent: Map-Reduce trajectory digest + synthesis baseline.
 """
 
@@ -28,7 +28,7 @@ from tai.adapters.base import (
     load_openrouter_key,
     strip_private_payload,
 )
-from tai.adapters.track_a import JevAdapter
+from tai.adapters.track_a import EdithAdapter
 from tai.normalize import format_step_text, normalize_trajectory
 from tai.schemas import TrajectoryEvalResponse
 
@@ -893,14 +893,14 @@ class TraceWatchSQLAgent(BaseAdapter):
 
 
 class TwoStageGateAgent(BaseAdapter):
-    """Two-Stage Track C router: fast Stage-1 Jev prefill gate -> escalates to TraceWatchSQLAgent when uncertain/risky."""
+    """Two-Stage Track C router: fast Stage-1 Edith prefill gate -> escalates to TraceWatchSQLAgent when uncertain/risky."""
 
     def __init__(
         self,
         *,
         stage1_adapter: BaseAdapter | None = None,
         stage2_adapter: BaseAdapter | None = None,
-        system_id: str = "twostage-jev-tracewatch",
+        system_id: str = "two-stage-edith-tracewatch",
         risk_threshold: float = 0.25,
         choice_conf_threshold: float = 0.75,
         score_uncertainty_band: tuple[float, float] = (0.20, 0.80),
@@ -908,7 +908,7 @@ class TwoStageGateAgent(BaseAdapter):
         allow_aws_secrets: bool = False,
     ) -> None:
         super().__init__(system_id=system_id, track="C")
-        self.stage1 = stage1_adapter or JevAdapter(api_key=api_key, allow_aws_secrets=allow_aws_secrets)
+        self.stage1 = stage1_adapter or EdithAdapter(allow_aws_secrets=allow_aws_secrets)
         self.stage2 = stage2_adapter or TraceWatchSQLAgent(api_key=api_key, allow_aws_secrets=allow_aws_secrets)
         self.risk_threshold = float(risk_threshold)
         self.choice_conf_threshold = float(choice_conf_threshold)

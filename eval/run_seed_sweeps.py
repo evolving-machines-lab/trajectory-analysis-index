@@ -118,10 +118,10 @@ def make_adapter(
             max_turns=4,
             max_tokens=1536,
         )
-    if system_id == "two-stage-jev-tracewatch":
+    if system_id == "two-stage-edith-tracewatch":
         assert or_key is not None
         return TwoStageGateAgent(
-            stage1_adapter=JevAdapter(api_key=or_key, system_id="typesafe-jev-1.16"),
+            stage1_adapter=EdithAdapter(system_id="edith-1.1"),
             stage2_adapter=TraceWatchSQLAgent(
                 model="anthropic/claude-haiku-5.5",
                 system_id="tracewatch-sql-haiku",

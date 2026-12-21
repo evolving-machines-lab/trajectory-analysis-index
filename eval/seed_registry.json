@@ -158,16 +158,16 @@
     "budget_usd": 6.0,
     "concurrency": 6
   },
-  "two-stage-jev-tracewatch": {
-    "system_id": "two-stage-jev-tracewatch",
-    "name": "Two-Stage (Jev 1.16 -> TraceWatch Haiku)",
+  "two-stage-edith-tracewatch": {
+    "system_id": "two-stage-edith-tracewatch",
+    "name": "Two-Stage (Edith 1.1 -> TraceWatch Haiku)",
     "org": "Evolving Machines",
     "track": "C",
     "track_label": "Open Agent",
     "subtype": "Two-Stage Gated Agent",
     "open_weights": false,
-    "base_model": "typesafe/jev-1.16 + claude-haiku-5.5",
-    "harness": "Jev Stage-1 Gate -> SQL + FTS5 + CoLFA Agent",
+    "base_model": "edith-1.1 + claude-haiku-5.5",
+    "harness": "Edith 1.1 Stage-1 Gate -> SQL + FTS5 + CoLFA Agent",
     "repo_url": "https://github.com/evolving-machines-lab/trajectory-analysis-index",
     "badge": "Agent",
     "is_stock_anchor": false,

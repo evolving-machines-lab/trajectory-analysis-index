@@ -39,7 +39,7 @@ function trackSoft(t) {
 function shortName(name, max = 21) {
   const c = String(name || '')
     .replace('TraceWatch SQL+CoLFA (Haiku 5.5)', 'TraceWatch Haiku')
-    .replace('Two-Stage (Jev 1.16 -> TraceWatch Haiku)', '2-Stage Jev→TW');
+    .replace('Two-Stage (Edith 1.1 -> TraceWatch Haiku)', '2-Stage Edith→TW');
   return c.length > max ? c.slice(0, max - 1) + '…' : c;
 }
 

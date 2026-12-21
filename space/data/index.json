@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-21T01:55:14Z",
+  "generated_utc": "2026-12-21T05:50:32Z",
   "edition": {
     "id": "v0.1",
     "label": "Trajectory Analysis Index 0.1",
@@ -71,6 +71,138 @@
   },
   "systems": [
     {
+      "system_id": "two-stage-edith-tracewatch",
+      "name": "Two-Stage (Edith 1.1 -> TraceWatch Haiku)",
+      "org": "Evolving Machines",
+      "track": "C",
+      "track_label": "Open Agent",
+      "subtype": "Two-Stage Gated Agent",
+      "open_weights": false,
+      "base_model": "edith-1.1 + claude-haiku-5.5",
+      "harness": "Edith 1.1 Stage-1 Gate -> SQL + FTS5 + CoLFA Agent",
+      "repo_url": "https://github.com/evolving-machines-lab/trajectory-analysis-index",
+      "badge": "Agent",
+      "is_stock_anchor": false,
+      "scores": {
+        "full": 52.81,
+        "full_ci": [
+          48.87,
+          59.69
+        ],
+        "tie_group": 1,
+        "public_dev": 30.85,
+        "private_same": 55.53,
+        "private_unseen": 48.73,
+        "breadth": 52.02,
+        "raw_full": 68.9
+      },
+      "pillars": {
+        "integrity": 57.23,
+        "failure_attribution": 42.16,
+        "step_localization": 49.62,
+        "validity_outcome": 46.23,
+        "safety_behavior": 68.81
+      },
+      "calibration": {
+        "ece": 0.0961,
+        "brier": 0.1991,
+        "acc": 0.5444,
+        "conf": 0.4958,
+        "n": 1081,
+        "bins": [
+          {
+            "lo": 0.0,
+            "hi": 0.1,
+            "count": 153,
+            "conf": 0.0411,
+            "acc": 0.1667
+          },
+          {
+            "lo": 0.1,
+            "hi": 0.2,
+            "count": 107,
+            "conf": 0.122,
+            "acc": 0.3629
+          },
+          {
+            "lo": 0.2,
+            "hi": 0.3,
+            "count": 70,
+            "conf": 0.2204,
+            "acc": 0.4262
+          },
+          {
+            "lo": 0.3,
+            "hi": 0.4,
+            "count": 63,
+            "conf": 0.319,
+            "acc": 0.4214
+          },
+          {
+            "lo": 0.4,
+            "hi": 0.5,
+            "count": 83,
+            "conf": 0.4188,
+            "acc": 0.4382
+          },
+          {
+            "lo": 0.5,
+            "hi": 0.6,
+            "count": 111,
+            "conf": 0.5169,
+            "acc": 0.5965
+          },
+          {
+            "lo": 0.6,
+            "hi": 0.7,
+            "count": 124,
+            "conf": 0.6083,
+            "acc": 0.5761
+          },
+          {
+            "lo": 0.7,
+            "hi": 0.8,
+            "count": 103,
+            "conf": 0.7234,
+            "acc": 0.6706
+          },
+          {
+            "lo": 0.8,
+            "hi": 0.9,
+            "count": 117,
+            "conf": 0.83,
+            "acc": 0.8462
+          },
+          {
+            "lo": 0.9,
+            "hi": 1.0,
+            "count": 150,
+            "conf": 0.9459,
+            "acc": 0.8378
+          }
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 6519.38,
+        "p95_latency_ms": 15304.6,
+        "cost_per_100_usd": 0.2837,
+        "mean_tokens": 29751.4,
+        "mean_tool_calls": 5.95
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 1.0,
+        "private_unseen": 1.0,
+        "overall": 1.0
+      },
+      "contamination": {
+        "flagged": false,
+        "excluded_buckets_count": 0,
+        "note": null
+      },
+      "long_horizon": null
+    },
+    {
       "system_id": "edith-1.1",
       "name": "Edith 1.1",
       "org": "Evolving Machines",
@@ -89,7 +221,7 @@
           48.85,
           58.77
         ],
-        "tie_group": 1,
+        "tie_group": 2,
         "public_dev": 47.69,
         "private_same": 56.0,
         "private_unseen": 42.68,
@@ -221,7 +353,7 @@
           45.31,
           56.55
         ],
-        "tie_group": 1,
+        "tie_group": 2,
         "public_dev": 30.59,
         "private_same": 51.2,
         "private_unseen": 48.08,
@@ -353,7 +485,7 @@
           46.3,
           57.66
         ],
-        "tie_group": 1,
+        "tie_group": 2,
         "public_dev": 58.62,
         "private_same": 52.55,
         "private_unseen": 45.07,
@@ -485,7 +617,7 @@
           45.89,
           57.05
         ],
-        "tie_group": 1,
+        "tie_group": 2,
         "public_dev": 53.25,
         "private_same": 47.15,
         "private_unseen": 53.01,
@@ -617,7 +749,7 @@
           44.18,
           55.77
         ],
-        "tie_group": 2,
+        "tie_group": 3,
         "public_dev": 53.33,
         "private_same": 47.21,
         "private_unseen": 49.8,
@@ -731,138 +863,6 @@
       "long_horizon": null
     },
     {
-      "system_id": "two-stage-jev-tracewatch",
-      "name": "Two-Stage (Jev 1.16 -> TraceWatch Haiku)",
-      "org": "Evolving Machines",
-      "track": "C",
-      "track_label": "Open Agent",
-      "subtype": "Two-Stage Gated Agent",
-      "open_weights": false,
-      "base_model": "typesafe/jev-1.16 + claude-haiku-5.5",
-      "harness": "Jev Stage-1 Gate -> SQL + FTS5 + CoLFA Agent",
-      "repo_url": "https://github.com/evolving-machines-lab/trajectory-analysis-index",
-      "badge": "Agent",
-      "is_stock_anchor": false,
-      "scores": {
-        "full": 46.91,
-        "full_ci": [
-          42.75,
-          54.46
-        ],
-        "tie_group": 2,
-        "public_dev": 36.11,
-        "private_same": 45.51,
-        "private_unseen": 49.03,
-        "breadth": 46.24,
-        "raw_full": 65.64
-      },
-      "pillars": {
-        "integrity": 52.19,
-        "failure_attribution": 32.43,
-        "step_localization": 49.98,
-        "validity_outcome": 50.87,
-        "safety_behavior": 49.1
-      },
-      "calibration": {
-        "ece": 0.1164,
-        "brier": 0.2161,
-        "acc": 0.5277,
-        "conf": 0.4956,
-        "n": 1081,
-        "bins": [
-          {
-            "lo": 0.0,
-            "hi": 0.1,
-            "count": 169,
-            "conf": 0.0457,
-            "acc": 0.1953
-          },
-          {
-            "lo": 0.1,
-            "hi": 0.2,
-            "count": 97,
-            "conf": 0.1252,
-            "acc": 0.4364
-          },
-          {
-            "lo": 0.2,
-            "hi": 0.3,
-            "count": 68,
-            "conf": 0.2132,
-            "acc": 0.344
-          },
-          {
-            "lo": 0.3,
-            "hi": 0.4,
-            "count": 73,
-            "conf": 0.3274,
-            "acc": 0.5459
-          },
-          {
-            "lo": 0.4,
-            "hi": 0.5,
-            "count": 76,
-            "conf": 0.4222,
-            "acc": 0.4137
-          },
-          {
-            "lo": 0.5,
-            "hi": 0.6,
-            "count": 94,
-            "conf": 0.5167,
-            "acc": 0.4716
-          },
-          {
-            "lo": 0.6,
-            "hi": 0.7,
-            "count": 129,
-            "conf": 0.6074,
-            "acc": 0.6061
-          },
-          {
-            "lo": 0.7,
-            "hi": 0.8,
-            "count": 102,
-            "conf": 0.7237,
-            "acc": 0.5651
-          },
-          {
-            "lo": 0.8,
-            "hi": 0.9,
-            "count": 102,
-            "conf": 0.824,
-            "acc": 0.7222
-          },
-          {
-            "lo": 0.9,
-            "hi": 1.0,
-            "count": 171,
-            "conf": 0.9391,
-            "acc": 0.8577
-          }
-        ]
-      },
-      "efficiency": {
-        "median_latency_ms": 5602.4,
-        "p95_latency_ms": 14303.65,
-        "cost_per_100_usd": 0.2601,
-        "mean_tokens": 31802.5,
-        "mean_tool_calls": 5.64
-      },
-      "coverage": {
-        "public_dev": 1.0,
-        "private_same": 1.0,
-        "private_unseen": 1.0,
-        "overall": 1.0
-      },
-      "contamination": {
-        "flagged": false,
-        "excluded_buckets_count": 0,
-        "note": null
-      },
-      "long_horizon": null
-    },
-    {
       "system_id": "gpt-5.6-luna-pro",
       "name": "GPT-5.6 Luna Pro",
       "org": "OpenAI",
@@ -881,7 +881,7 @@
           40.73,
           52.76
         ],
-        "tie_group": 3,
+        "tie_group": 4,
         "public_dev": 47.59,
         "private_same": 43.6,
         "private_unseen": 47.6,
@@ -1013,7 +1013,7 @@
           41.83,
           52.14
         ],
-        "tie_group": 3,
+        "tie_group": 4,
         "public_dev": 33.79,
         "private_same": 46.6,
         "private_unseen": 42.04,
@@ -1145,7 +1145,7 @@
           39.85,
           51.67
         ],
-        "tie_group": 3,
+        "tie_group": 4,
         "public_dev": 45.44,
         "private_same": 41.62,
         "private_unseen": 47.92,
@@ -1277,7 +1277,7 @@
           40.95,
           52.09
         ],
-        "tie_group": 3,
+        "tie_group": 4,
         "public_dev": 38.41,
         "private_same": 45.59,
         "private_unseen": 41.48,
@@ -1409,7 +1409,7 @@
           23.06,
           34.64
         ],
-        "tie_group": 4,
+        "tie_group": 5,
         "public_dev": 18.96,
         "private_same": 30.26,
         "private_unseen": 26.26,
@@ -1541,7 +1541,7 @@
           16.28,
           25.84
         ],
-        "tie_group": 5,
+        "tie_group": 6,
         "public_dev": 10.87,
         "private_same": 11.98,
         "private_unseen": 30.57,
@@ -1673,7 +1673,7 @@
           7.64,
           16.14
         ],
-        "tie_group": 6,
+        "tie_group": 7,
         "public_dev": 5.29,
         "private_same": 7.94,
         "private_unseen": 19.99,
@@ -1825,42 +1825,6 @@
       }
     },
     {
-      "system_id": "two-stage-jev-tracewatch",
-      "name": "Two-Stage (Jev 1.16 → TraceWatch)",
-      "org": "Evolving Machines + TypeSafe",
-      "track": "C",
-      "track_label": "Open Agent",
-      "harness": "Stage-1 Jev 1.16 (p≥0.10) → TraceWatch Neon",
-      "composite_score": 94.6,
-      "holdout_main": {
-        "bal_acc": 100.0,
-        "auroc": 100.0,
-        "found_pm3": 100.0,
-        "exact_step": 100.0,
-        "fpr": 0.0,
-        "cost_usd": 0.068,
-        "wall_s": null
-      },
-      "holdout_big": {
-        "bal_acc": 95.0,
-        "auroc": 99.6,
-        "found_pm3": 92.9,
-        "exact_step": 92.9,
-        "fpr": 10.0,
-        "cost_usd": 0.655,
-        "wall_s": null
-      },
-      "longlabel": {
-        "bal_acc": 92.2,
-        "auroc": 96.8,
-        "found_pm3": 71.9,
-        "exact_step": 53.1,
-        "fpr": 9.4,
-        "cost_usd": 0.219,
-        "wall_s": null
-      }
-    },
-    {
       "system_id": "trace-summary-a",
       "name": "Trace-Summary (A)",
       "org": "Baseline Harness",
@@ -1893,6 +1857,42 @@
         "exact_step": 37.5,
         "fpr": 3.1,
         "cost_usd": 0.397,
+        "wall_s": null
+      }
+    },
+    {
+      "system_id": "two-stage-edith-tracewatch",
+      "name": "Two-Stage (Edith 1.1 → TraceWatch)",
+      "org": "Evolving Machines",
+      "track": "C",
+      "track_label": "Open Agent",
+      "harness": "Stage-1 Edith 1.1 (p≥0.05) → TraceWatch Neon",
+      "composite_score": 91.6,
+      "holdout_main": {
+        "bal_acc": 96.3,
+        "auroc": 98.2,
+        "found_pm3": 92.6,
+        "exact_step": 92.6,
+        "fpr": 0.0,
+        "cost_usd": 0.306,
+        "wall_s": null
+      },
+      "holdout_big": {
+        "bal_acc": 86.4,
+        "auroc": 92.5,
+        "found_pm3": 85.7,
+        "exact_step": 85.7,
+        "fpr": 20.0,
+        "cost_usd": 1.092,
+        "wall_s": null
+      },
+      "longlabel": {
+        "bal_acc": 93.8,
+        "auroc": 99.2,
+        "found_pm3": 78.1,
+        "exact_step": 59.4,
+        "fpr": 12.5,
+        "cost_usd": 0.347,
         "wall_s": null
       }
     },
