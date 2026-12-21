@@ -20,8 +20,9 @@ PILLAR_DEFINITIONS: list[dict[str, Any]] = [
 ]
 
 HEADLINE_FORMULA = (
-    "Full Score = 0.60 * Private_Same_Domain + 0.40 * Private_Unseen_Domain "
-    "(equated via stock models; Public Dev = 0%)"
+    "Full Score = 0.75 * Core + 0.25 * Long-Horizon composite, where Core = 0.60 * Private_Same_Domain "
+    "+ 0.40 * Private_Unseen_Domain (equated via stock models; Public Dev = 0%). Systems without a "
+    "Long-Horizon score are shown Core-only and unranked. RL / General suites are Core-only."
 )
 
 
@@ -136,8 +137,8 @@ def _variants_block(
     out: dict[str, Any] = {}
     for vid, vdef in VARIANTS.items():
         rep = (variant_reports or {}).get(vid)
-        if vid == "full" and rep is None:
-            systems = full_systems
+        if vid == "full":
+            systems = full_systems  # already blended with Long-Horizon (0.75 Core + 0.25 LH)
         elif rep is None:
             continue
         else:
@@ -159,6 +160,50 @@ def _variants_block(
             "suite": sizes,
             "systems": systems,
         }
+    return out
+
+
+# Overall = (1 - w) * Core Full + w * Long-Horizon composite, only for systems scored on BOTH with the
+# same model. w = 0.25 (Tushar, 2026-12-21): long runs count as a quarter of what an auditor faces.
+# Core is the equated 5-pillar score; Long-Horizon is the bal-acc/AUROC/step composite (different metrics).
+OVERALL_LH_WEIGHT = 0.25
+# core system_id -> long-horizon system_id (same model on both; harness differences noted on the page).
+OVERALL_PAIRS: dict[str, str] = {
+    "edith-1.1": "edith-1.1",
+    "typesafe-jev-1.16": "typesafe-jev-1.16",
+    "langchain-raven-1": "langchain-raven-1",
+    "tracewatch-sql-neon": "tracewatch-neon",
+    "tracewatch-sql-haiku": "tracewatch-fast-haiku",
+}
+
+
+def _blend_full_with_long_horizon(systems: list[dict[str, Any]], lh_systems: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """TAI Full (All view) = 0.75 x Core Full + 0.25 x Long-Horizon for systems scored on both with the same
+    model. Systems without a matching Long-Horizon score keep their Core score and are tagged core_only."""
+    lh_by_id = {str(s.get("system_id")): s for s in lh_systems}
+    w = OVERALL_LH_WEIGHT
+    out = []
+    for s in systems:
+        s = dict(s)
+        sc = dict(s.get("scores") or {})
+        core = sc.get("full")
+        lid = OVERALL_PAIRS.get(str(s.get("system_id")))
+        lh = lh_by_id.get(lid) if lid else None
+        lhs = lh.get("composite_score") if lh else None
+        sc["core_full"] = core
+        sc["core_full_ci"] = sc.get("full_ci")
+        if core is not None and lhs is not None:
+            sc["long_horizon"] = round(float(lhs), 2)
+            sc["full"] = round((1 - w) * float(core) + w * float(lhs), 2)
+            ci = sc.get("full_ci")
+            if isinstance(ci, list) and len(ci) == 2:
+                sc["full_ci"] = [round((1 - w) * float(ci[0]) + w * float(lhs), 2), round((1 - w) * float(ci[1]) + w * float(lhs), 2)]
+            sc["blend"] = "core+long_horizon"
+        else:
+            sc["long_horizon"] = None
+            sc["blend"] = "core_only"
+        s["scores"] = sc
+        out.append(s)
     return out
 
 
@@ -213,9 +258,12 @@ def build_space_payloads(
         "pillars": PILLAR_DEFINITIONS,
         "tie_margin": float(scored_report.get("tie_margin", 1.5)),
         "formula": HEADLINE_FORMULA,
+        "all_view_formula": f"TAI Full = {1 - OVERALL_LH_WEIGHT:.2f} x Core (0.60 Same + 0.40 Unseen) + {OVERALL_LH_WEIGHT:.2f} x Long-Horizon; systems without a Long-Horizon score are shown Core-only and unranked",
     }
 
     sanitized_systems = _sanitize_systems(scored_report)
+    lh_list = lh.get("systems") or lh.get("long_horizon_systems") or []
+    sanitized_systems = _blend_full_with_long_horizon(sanitized_systems, lh_list)
 
     index_payload = {
         "generated_utc": now_utc,

@@ -551,10 +551,15 @@
 
       function getCanonicalCoreSystems() {
         var systems = getSuiteSystemsRaw().slice();
+        // Full = 0.75 Core + 0.25 Long-Horizon. Systems without a Long-Horizon score are core-only:
+        // listed after the ranked ones, without a rank number.
+        var blended = state.suite === 'full';
+        var co = function (s) { return blended && s.scores && s.scores.blend === 'core_only' ? 1 : 0; };
         systems.sort(function (a, b) {
-          return ((b.scores && b.scores.full) || 0) - ((a.scores && a.scores.full) || 0);
+          return (co(a) - co(b)) || (((b.scores && b.scores.full) || 0) - ((a.scores && a.scores.full) || 0));
         });
-        systems.forEach(function (s, idx) { s._canonicalRank = idx + 1; });
+        var r = 0;
+        systems.forEach(function (s) { s._canonicalRank = co(s) ? null : ++r; s._coreOnly = !!co(s); });
         return systems;
       }
 
@@ -610,7 +615,7 @@
           if (pool.length) {
             var top = pool[0];
             leaderScore = fmtNum(top.scores && top.scores.full, 1);
-            leaderBadge = 'T' + ((top.scores && top.scores.tie_group) || 1) + ' · ' + top.track;
+            leaderBadge = (state.suite === 'full' ? 'Core+LH' : 'T' + ((top.scores && top.scores.tie_group) || 1)) + ' · ' + top.track;
             leaderName = shortLabel(top.name, 28);
           }
         }
@@ -678,7 +683,8 @@
               return av - bv;
             case 'full':
             default:
-              return ((b.scores && b.scores.full) || -1e9) - ((a.scores && a.scores.full) || -1e9);
+              return ((a._coreOnly ? 1 : 0) - (b._coreOnly ? 1 : 0)) ||
+                (((b.scores && b.scores.full) || -1e9) - ((a.scores && a.scores.full) || -1e9));
           }
         });
 
@@ -1331,8 +1337,8 @@
             '<tr class="lb-row' + (isExp ? ' expanded' : '') + '" id="row-' + escHtml(sys.system_id) + '" data-sys-id="' + escHtml(sys.system_id) + '">' +
               '<td>' +
                 '<div class="rank-wrap">' +
-                  '<span class="rank-num">' + (state.sortBy === 'full' && state.view === 'all' ? sys._canonicalRank : (idx + 1)) + '</span>' +
-                  '<span class="tie-pill' + (tg === 1 ? ' t1' : '') + '">T' + tg + '</span>' +
+                  '<span class="rank-num">' + (sys._coreOnly ? '—' : (state.sortBy === 'full' && state.view === 'all' ? sys._canonicalRank : (idx + 1))) + '</span>' +
+                  (state.suite === 'full' ? '' : '<span class="tie-pill' + (tg === 1 ? ' t1' : '') + '">T' + tg + '</span>') +
                 '</div>' +
               '</td>' +
               '<td class="sys-cell">' +
@@ -1340,6 +1346,7 @@
                   '<span class="caret" aria-hidden="true">&#9656;</span>' +
                   '<div class="sys-line">' +
                     '<span class="sys-name">' + escHtml(sys.name) + '</span>' +
+                    (sys._coreOnly ? '<span class="core-only-pill" title="No Long-Horizon score yet: Core score shown, not ranked in Full">Core only</span>' : '') +
                     '<span class="track-badge track-' + escHtml(sys.track) + '">' + escHtml(sys.track) + '</span>' +
                     '<span class="' + badgeClass + '">' + escHtml(badgeText) + '</span>' +
                     anchorChip +

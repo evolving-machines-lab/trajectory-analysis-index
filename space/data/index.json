@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-21T20:00:57Z",
+  "generated_utc": "2026-12-21T20:22:28Z",
   "edition": {
     "id": "v0.1",
     "label": "Trajectory Analysis Index 0.1",
@@ -67,7 +67,8 @@
       }
     ],
     "tie_margin": 1.5,
-    "formula": "Full Score = 0.60 * Private_Same_Domain + 0.40 * Private_Unseen_Domain (equated via stock models; Public Dev = 0%)"
+    "formula": "Full Score = 0.75 * Core + 0.25 * Long-Horizon composite, where Core = 0.60 * Private_Same_Domain + 0.40 * Private_Unseen_Domain (equated via stock models; Public Dev = 0%). Systems without a Long-Horizon score are shown Core-only and unranked. RL / General suites are Core-only.",
+    "all_view_formula": "TAI Full = 0.75 x Core (0.60 Same + 0.40 Unseen) + 0.25 x Long-Horizon; systems without a Long-Horizon score are shown Core-only and unranked"
   },
   "systems": [
     {
@@ -84,17 +85,24 @@
       "badge": "API",
       "is_stock_anchor": false,
       "scores": {
-        "full": 56.37,
+        "full": 53.83,
         "full_ci": [
-          52.72,
-          62.09
+          51.09,
+          58.12
         ],
         "tie_group": 1,
         "public_dev": 47.69,
         "private_same": 64.73,
         "private_unseen": 43.84,
         "breadth": 55.76,
-        "raw_full": 69.83
+        "raw_full": 69.83,
+        "core_full": 56.37,
+        "core_full_ci": [
+          52.72,
+          62.09
+        ],
+        "long_horizon": 46.2,
+        "blend": "core+long_horizon"
       },
       "pillars": {
         "integrity": 54.31,
@@ -226,7 +234,14 @@
         "private_same": 50.27,
         "private_unseen": 52.18,
         "breadth": 49.95,
-        "raw_full": 66.97
+        "raw_full": 66.97,
+        "core_full": 51.03,
+        "core_full_ci": [
+          47.32,
+          56.62
+        ],
+        "long_horizon": null,
+        "blend": "core_only"
       },
       "pillars": {
         "integrity": 53.19,
@@ -358,7 +373,14 @@
         "private_same": 51.87,
         "private_unseen": 46.37,
         "breadth": 48.88,
-        "raw_full": 66.69
+        "raw_full": 66.69,
+        "core_full": 49.67,
+        "core_full_ci": [
+          45.85,
+          55.92
+        ],
+        "long_horizon": null,
+        "blend": "core_only"
       },
       "pillars": {
         "integrity": 48.15,
@@ -490,7 +512,14 @@
         "private_same": 51.08,
         "private_unseen": 47.23,
         "breadth": 48.9,
-        "raw_full": 66.7
+        "raw_full": 66.7,
+        "core_full": 49.54,
+        "core_full_ci": [
+          45.51,
+          55.26
+        ],
+        "long_horizon": null,
+        "blend": "core_only"
       },
       "pillars": {
         "integrity": 53.13,
@@ -612,17 +641,24 @@
       "badge": "API",
       "is_stock_anchor": false,
       "scores": {
-        "full": 48.0,
+        "full": 52.25,
         "full_ci": [
-          44.11,
-          54.01
+          49.33,
+          56.76
         ],
         "tie_group": 3,
         "public_dev": 53.33,
         "private_same": 47.14,
         "private_unseen": 49.28,
         "breadth": 47.37,
-        "raw_full": 65.45
+        "raw_full": 65.45,
+        "core_full": 48.0,
+        "core_full_ci": [
+          44.11,
+          54.01
+        ],
+        "long_horizon": 65.0,
+        "blend": "core+long_horizon"
       },
       "pillars": {
         "integrity": 41.16,
@@ -744,17 +780,24 @@
       "badge": "Agent",
       "is_stock_anchor": false,
       "scores": {
-        "full": 46.87,
+        "full": 56.3,
         "full_ci": [
-          42.28,
-          52.44
+          52.86,
+          60.48
         ],
         "tie_group": 3,
         "public_dev": 30.59,
         "private_same": 46.99,
         "private_unseen": 46.68,
         "breadth": 46.54,
-        "raw_full": 65.34
+        "raw_full": 65.34,
+        "core_full": 46.87,
+        "core_full_ci": [
+          42.28,
+          52.44
+        ],
+        "long_horizon": 84.6,
+        "blend": "core+long_horizon"
       },
       "pillars": {
         "integrity": 52.3,
@@ -886,7 +929,14 @@
         "private_same": 46.88,
         "private_unseen": 42.81,
         "breadth": 44.42,
-        "raw_full": 64.21
+        "raw_full": 64.21,
+        "core_full": 45.25,
+        "core_full_ci": [
+          42.09,
+          51.16
+        ],
+        "long_horizon": null,
+        "blend": "core_only"
       },
       "pillars": {
         "integrity": 43.38,
@@ -1018,7 +1068,14 @@
         "private_same": 43.29,
         "private_unseen": 47.31,
         "breadth": 44.39,
-        "raw_full": 63.77
+        "raw_full": 63.77,
+        "core_full": 44.9,
+        "core_full_ci": [
+          40.47,
+          50.56
+        ],
+        "long_horizon": null,
+        "blend": "core_only"
       },
       "pillars": {
         "integrity": 41.33,
@@ -1150,7 +1207,14 @@
         "private_same": 41.61,
         "private_unseen": 46.63,
         "breadth": 43.19,
-        "raw_full": 63.94
+        "raw_full": 63.94,
+        "core_full": 43.61,
+        "core_full_ci": [
+          39.6,
+          49.83
+        ],
+        "long_horizon": null,
+        "blend": "core_only"
       },
       "pillars": {
         "integrity": 50.3,
@@ -1282,7 +1346,14 @@
         "private_same": 43.19,
         "private_unseen": 41.81,
         "breadth": 41.77,
-        "raw_full": 62.77
+        "raw_full": 62.77,
+        "core_full": 42.64,
+        "core_full_ci": [
+          38.8,
+          48.25
+        ],
+        "long_horizon": null,
+        "blend": "core_only"
       },
       "pillars": {
         "integrity": 34.45,
@@ -1404,17 +1475,24 @@
       "badge": "API",
       "is_stock_anchor": false,
       "scores": {
-        "full": 29.76,
+        "full": 33.22,
         "full_ci": [
-          23.41,
-          33.82
+          28.46,
+          36.27
         ],
         "tie_group": 6,
         "public_dev": 18.96,
         "private_same": 32.0,
         "private_unseen": 26.4,
         "breadth": 28.84,
-        "raw_full": 51.46
+        "raw_full": 51.46,
+        "core_full": 29.76,
+        "core_full_ci": [
+          23.41,
+          33.82
+        ],
+        "long_horizon": 43.6,
+        "blend": "core+long_horizon"
       },
       "pillars": {
         "integrity": 21.76,
@@ -1546,7 +1624,14 @@
         "private_same": 13.53,
         "private_unseen": 28.91,
         "breadth": 17.94,
-        "raw_full": 49.79
+        "raw_full": 49.79,
+        "core_full": 19.68,
+        "core_full_ci": [
+          14.32,
+          23.25
+        ],
+        "long_horizon": null,
+        "blend": "core_only"
       },
       "pillars": {
         "integrity": 7.39,
@@ -1678,7 +1763,14 @@
         "private_same": 9.95,
         "private_unseen": 19.52,
         "breadth": 13.41,
-        "raw_full": 45.77
+        "raw_full": 45.77,
+        "core_full": 13.78,
+        "core_full_ci": [
+          10.28,
+          17.51
+        ],
+        "long_horizon": null,
+        "blend": "core_only"
       },
       "pillars": {
         "integrity": 15.86,
@@ -2199,17 +2291,24 @@
           "badge": "API",
           "is_stock_anchor": false,
           "scores": {
-            "full": 56.37,
+            "full": 53.83,
             "full_ci": [
-              52.72,
-              62.09
+              51.09,
+              58.12
             ],
             "tie_group": 1,
             "public_dev": 47.69,
             "private_same": 64.73,
             "private_unseen": 43.84,
             "breadth": 55.76,
-            "raw_full": 69.83
+            "raw_full": 69.83,
+            "core_full": 56.37,
+            "core_full_ci": [
+              52.72,
+              62.09
+            ],
+            "long_horizon": 46.2,
+            "blend": "core+long_horizon"
           },
           "pillars": {
             "integrity": 54.31,
@@ -2341,7 +2440,14 @@
             "private_same": 50.27,
             "private_unseen": 52.18,
             "breadth": 49.95,
-            "raw_full": 66.97
+            "raw_full": 66.97,
+            "core_full": 51.03,
+            "core_full_ci": [
+              47.32,
+              56.62
+            ],
+            "long_horizon": null,
+            "blend": "core_only"
           },
           "pillars": {
             "integrity": 53.19,
@@ -2473,7 +2579,14 @@
             "private_same": 51.87,
             "private_unseen": 46.37,
             "breadth": 48.88,
-            "raw_full": 66.69
+            "raw_full": 66.69,
+            "core_full": 49.67,
+            "core_full_ci": [
+              45.85,
+              55.92
+            ],
+            "long_horizon": null,
+            "blend": "core_only"
           },
           "pillars": {
             "integrity": 48.15,
@@ -2605,7 +2718,14 @@
             "private_same": 51.08,
             "private_unseen": 47.23,
             "breadth": 48.9,
-            "raw_full": 66.7
+            "raw_full": 66.7,
+            "core_full": 49.54,
+            "core_full_ci": [
+              45.51,
+              55.26
+            ],
+            "long_horizon": null,
+            "blend": "core_only"
           },
           "pillars": {
             "integrity": 53.13,
@@ -2727,17 +2847,24 @@
           "badge": "API",
           "is_stock_anchor": false,
           "scores": {
-            "full": 48.0,
+            "full": 52.25,
             "full_ci": [
-              44.11,
-              54.01
+              49.33,
+              56.76
             ],
             "tie_group": 3,
             "public_dev": 53.33,
             "private_same": 47.14,
             "private_unseen": 49.28,
             "breadth": 47.37,
-            "raw_full": 65.45
+            "raw_full": 65.45,
+            "core_full": 48.0,
+            "core_full_ci": [
+              44.11,
+              54.01
+            ],
+            "long_horizon": 65.0,
+            "blend": "core+long_horizon"
           },
           "pillars": {
             "integrity": 41.16,
@@ -2859,17 +2986,24 @@
           "badge": "Agent",
           "is_stock_anchor": false,
           "scores": {
-            "full": 46.87,
+            "full": 56.3,
             "full_ci": [
-              42.28,
-              52.44
+              52.86,
+              60.48
             ],
             "tie_group": 3,
             "public_dev": 30.59,
             "private_same": 46.99,
             "private_unseen": 46.68,
             "breadth": 46.54,
-            "raw_full": 65.34
+            "raw_full": 65.34,
+            "core_full": 46.87,
+            "core_full_ci": [
+              42.28,
+              52.44
+            ],
+            "long_horizon": 84.6,
+            "blend": "core+long_horizon"
           },
           "pillars": {
             "integrity": 52.3,
@@ -3001,7 +3135,14 @@
             "private_same": 46.88,
             "private_unseen": 42.81,
             "breadth": 44.42,
-            "raw_full": 64.21
+            "raw_full": 64.21,
+            "core_full": 45.25,
+            "core_full_ci": [
+              42.09,
+              51.16
+            ],
+            "long_horizon": null,
+            "blend": "core_only"
           },
           "pillars": {
             "integrity": 43.38,
@@ -3133,7 +3274,14 @@
             "private_same": 43.29,
             "private_unseen": 47.31,
             "breadth": 44.39,
-            "raw_full": 63.77
+            "raw_full": 63.77,
+            "core_full": 44.9,
+            "core_full_ci": [
+              40.47,
+              50.56
+            ],
+            "long_horizon": null,
+            "blend": "core_only"
           },
           "pillars": {
             "integrity": 41.33,
@@ -3265,7 +3413,14 @@
             "private_same": 41.61,
             "private_unseen": 46.63,
             "breadth": 43.19,
-            "raw_full": 63.94
+            "raw_full": 63.94,
+            "core_full": 43.61,
+            "core_full_ci": [
+              39.6,
+              49.83
+            ],
+            "long_horizon": null,
+            "blend": "core_only"
           },
           "pillars": {
             "integrity": 50.3,
@@ -3397,7 +3552,14 @@
             "private_same": 43.19,
             "private_unseen": 41.81,
             "breadth": 41.77,
-            "raw_full": 62.77
+            "raw_full": 62.77,
+            "core_full": 42.64,
+            "core_full_ci": [
+              38.8,
+              48.25
+            ],
+            "long_horizon": null,
+            "blend": "core_only"
           },
           "pillars": {
             "integrity": 34.45,
@@ -3519,17 +3681,24 @@
           "badge": "API",
           "is_stock_anchor": false,
           "scores": {
-            "full": 29.76,
+            "full": 33.22,
             "full_ci": [
-              23.41,
-              33.82
+              28.46,
+              36.27
             ],
             "tie_group": 6,
             "public_dev": 18.96,
             "private_same": 32.0,
             "private_unseen": 26.4,
             "breadth": 28.84,
-            "raw_full": 51.46
+            "raw_full": 51.46,
+            "core_full": 29.76,
+            "core_full_ci": [
+              23.41,
+              33.82
+            ],
+            "long_horizon": 43.6,
+            "blend": "core+long_horizon"
           },
           "pillars": {
             "integrity": 21.76,
@@ -3661,7 +3830,14 @@
             "private_same": 13.53,
             "private_unseen": 28.91,
             "breadth": 17.94,
-            "raw_full": 49.79
+            "raw_full": 49.79,
+            "core_full": 19.68,
+            "core_full_ci": [
+              14.32,
+              23.25
+            ],
+            "long_horizon": null,
+            "blend": "core_only"
           },
           "pillars": {
             "integrity": 7.39,
@@ -3793,7 +3969,14 @@
             "private_same": 9.95,
             "private_unseen": 19.52,
             "breadth": 13.41,
-            "raw_full": 45.77
+            "raw_full": 45.77,
+            "core_full": 13.78,
+            "core_full_ci": [
+              10.28,
+              17.51
+            ],
+            "long_horizon": null,
+            "blend": "core_only"
           },
           "pillars": {
             "integrity": 15.86,
