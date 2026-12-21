@@ -8,7 +8,7 @@
     "subtype": "Prefill Decision Model (4.5B)",
     "open_weights": false,
     "base_model": "Qwen3.5-4B hybrid",
-    "harness": "Native /v1/systemone",
+    "harness": "Native /v1/decisions (ATIF Trial Object)",
     "repo_url": "https://docs.evolvingmachines.ai/edith",
     "badge": "API",
     "is_stock_anchor": false,

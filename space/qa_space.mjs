@@ -30,11 +30,9 @@ function startStaticServer() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const urlPath = (req.url || '/').split('?')[0];
-      let rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
+      const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
       let filePath = path.join(SPACE_DIR, rel);
 
-      // If live data/index.json does not exist yet, serve sample_index.json with preview header
-      // so preview QA exercises real fetch without artificial 404 console noise.
       let previewHeader = false;
       if (rel === 'data/index.json' && !fs.existsSync(filePath)) {
         filePath = path.join(SPACE_DIR, 'data', 'sample_index.json');
@@ -98,54 +96,67 @@ async function main() {
   const pageErrors = [];
   const checks = [];
 
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({
+    headless: true,
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--no-zygote', '--single-process', '--num-raster-threads=1', '--disable-audio-output'],
+  });
 
   function attachErrorListeners(page, tag) {
     page.on('console', (msg) => {
-      if (msg.type() === 'error') {
-        consoleErrors.push(`[${tag}] console.error: ${msg.text()}`);
-      }
+      if (msg.type() === 'error') consoleErrors.push(`[${tag}] console.error: ${msg.text()}`);
     });
     page.on('pageerror', (err) => {
       pageErrors.push(`[${tag}] pageerror: ${err.message}`);
     });
   }
 
-  try {
-    // 1. Desktop Light — Index
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    attachErrorListeners(page, 'desktop');
-
-    // Stub external font network requests so headless QA is fast & deterministic offline
+  async function stubFonts(page) {
     await page.route('https://fonts.googleapis.com/**', (route) =>
       route.fulfill({ status: 200, contentType: 'text/css', body: '' })
     );
     await page.route('https://fonts.gstatic.com/**', (route) =>
       route.fulfill({ status: 200, contentType: 'font/woff2', body: '' })
     );
+  }
 
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    attachErrorListeners(page, 'desktop');
+    await stubFonts(page);
+
+    // 1. Desktop Light — All · 3-Way
     await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#core-tbody tr.lb-row');
     await page.waitForSelector('#core-pareto-svg circle.pareto-point');
+    await page.waitForSelector('#core-pillar-svg rect');
 
     const initialRows = await page.locator('#core-tbody tr.lb-row').count();
     const paretoPoints = await page.locator('#core-pareto-svg circle.pareto-point').count();
-    if (initialRows < 3 || paretoPoints < 3) {
-      throw new Error(`Expected >=3 rows and pareto points, got rows=${initialRows}, pts=${paretoPoints}`);
+    const pillarBars = await page.locator('#core-pillar-svg rect').count();
+    if (initialRows < 3 || paretoPoints < 3 || pillarBars < 15) {
+      throw new Error(`Expected >=3 rows/pts & 15 pillar bars, got rows=${initialRows}, pts=${paretoPoints}, bars=${pillarBars}`);
     }
     const hDesktopLight = await checkPageHealth(page, 'desktop-light');
     await page.screenshot({ path: path.join(SHOTS_DIR, 'desktop-light.png'), fullPage: true });
-    checks.push(`desktop-light: OK (${initialRows} rows, ${paretoPoints} pareto pts, ${hDesktopLight.visibleSvgs} SVGs, overflow=${hDesktopLight.overflowX}px)`);
+    checks.push(`desktop-light: OK (${initialRows} rows, ${paretoPoints} pareto pts, ${pillarBars} pillar bars, overflow=${hDesktopLight.overflowX}px)`);
 
-    // 2. Test Track filter tabs (A, B, C, All)
-    for (const tr of ['A', 'B', 'C', 'all']) {
-      await page.click(`.track-tab[data-track="${tr}"]`);
+    // 2. Top-Level Category Tabs: Decision Models (A), LLMs (B), Agents (C)
+    await page.click('#tab-view-a');
+    await page.waitForSelector('#core-tbody tr.lb-row');
+    const aRows = await page.locator('#core-tbody tr.lb-row').count();
+    if (aRows < 1) throw new Error('Decision Models tab rendered 0 rows');
+    const hDec = await checkPageHealth(page, 'desktop-decision-models');
+    await page.screenshot({ path: path.join(SHOTS_DIR, 'desktop-decision-models.png'), fullPage: true });
+    checks.push(`desktop-decision-models: OK (${aRows} Track A rows, overflow=${hDec.overflowX}px)`);
+
+    for (const v of ['b', 'c', 'all']) {
+      await page.click(`#tab-view-${v}`);
       const count = await page.locator('#core-tbody tr.lb-row').count();
-      if (count < 1) throw new Error(`Track filter ${tr} rendered 0 rows`);
+      if (count < 1) throw new Error(`Category tab ${v} rendered 0 rows`);
     }
-    checks.push('track-tabs: OK (A, B, C, All filter properly)');
+    checks.push('category-tabs: OK (All, Decision Models, LLMs, Agents)');
 
-    // 3. Test Pareto X-axis switching + hover tooltip
+    // 3. Pareto X-axis toggle + hover tooltip
     for (const ax of ['latency', 'ece', 'cost']) {
       await page.click(`[data-x-axis="${ax}"]`);
       const ptsCount = await page.locator('#core-pareto-svg circle.pareto-point').count();
@@ -157,7 +168,7 @@ async function main() {
     if (!ttVisible) throw new Error('Pareto tooltip did not become visible on hover');
     checks.push('pareto-axes-and-tooltip: OK (cost/latency/ece + hover tooltip)');
 
-    // 4. Expand a row drawer (prefer edith-1.1 or first row)
+    // 4. Expand a row drawer (edith-1.1 or first row)
     const targetRow = (await page.locator('#row-edith-1\\.1').count())
       ? page.locator('#row-edith-1\\.1')
       : page.locator('#core-tbody tr.lb-row').first();
@@ -168,7 +179,7 @@ async function main() {
     if (drawerPillars !== 5) throw new Error(`Expected 5 pillar bars in drawer, got ${drawerPillars}`);
     const hExpanded = await checkPageHealth(page, 'desktop-expanded');
     await page.screenshot({ path: path.join(SHOTS_DIR, 'desktop-expanded.png'), fullPage: true });
-    checks.push(`desktop-expanded: OK (5 pillar bars, calibration SVG rendered, overflow=${hExpanded.overflowX}px)`);
+    checks.push(`desktop-expanded: OK (5 pillar bars + 10-bin calibration SVG, overflow=${hExpanded.overflowX}px)`);
 
     // 5. Dark mode toggle
     await page.click('#theme-toggle');
@@ -182,15 +193,17 @@ async function main() {
     // Switch back to light for Long-Horizon screenshot
     await page.click('#theme-toggle');
 
-    // 6. Long-Horizon tab
-    await page.click('#tab-horizon-long');
+    // 6. Long-Horizon tab (Pareto + 3-slice grouped bars + 3-slice table)
+    await page.click('#tab-view-long');
     await page.waitForSelector('#lh-tbody tr.lb-row');
     await page.waitForSelector('#lh-pareto-svg circle.pareto-point');
+    await page.waitForSelector('#lh-slice-svg rect');
     const lhRows = await page.locator('#lh-tbody tr.lb-row').count();
-    if (lhRows < 1) throw new Error('Expected >=1 long-horizon row');
+    const lhSliceBars = await page.locator('#lh-slice-svg rect').count();
+    if (lhRows < 1 || lhSliceBars < 6) throw new Error(`Expected >=1 LH rows & >=6 slice bars, got rows=${lhRows}, bars=${lhSliceBars}`);
     const hLong = await checkPageHealth(page, 'long-horizon');
     await page.screenshot({ path: path.join(SHOTS_DIR, 'long-horizon.png'), fullPage: true });
-    checks.push(`long-horizon: OK (${lhRows} systems, Pareto + 3-slice table, overflow=${hLong.overflowX}px)`);
+    checks.push(`long-horizon: OK (${lhRows} systems, ${lhSliceBars} slice bars, overflow=${hLong.overflowX}px)`);
 
     // 7. Methodology page
     await page.goto(`${baseUrl}/methodology.html`, { waitUntil: 'domcontentloaded' });
@@ -201,7 +214,7 @@ async function main() {
     await page.screenshot({ path: path.join(SHOTS_DIR, 'methodology.png'), fullPage: true });
     checks.push(`methodology.html: OK (${methTracks} tracks, overflow=${hMeth.overflowX}px)`);
 
-    // 8. Submit page (test Track A, B, C tabs & copy buttons)
+    // 8. Submit page
     await page.goto(`${baseUrl}/submit.html`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#sub-tab-a');
     for (const tr of ['b', 'c', 'a']) {
@@ -215,24 +228,14 @@ async function main() {
     await page.screenshot({ path: path.join(SHOTS_DIR, 'submit.png'), fullPage: true });
     checks.push(`submit.html: OK (3 track tabs, ${copyBtns} copy buttons, overflow=${hSub.overflowX}px)`);
 
-    await page.close();
-
-    // 9. Mobile viewport (390x844)
-    const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    attachErrorListeners(mobilePage, 'mobile');
-    await mobilePage.route('https://fonts.googleapis.com/**', (route) =>
-      route.fulfill({ status: 200, contentType: 'text/css', body: '' })
-    );
-    await mobilePage.route('https://fonts.gstatic.com/**', (route) =>
-      route.fulfill({ status: 200, contentType: 'font/woff2', body: '' })
-    );
-
-    await mobilePage.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
-    await mobilePage.waitForSelector('#core-tbody tr.lb-row');
-    const hMobile = await checkPageHealth(mobilePage, 'mobile');
-    await mobilePage.screenshot({ path: path.join(SHOTS_DIR, 'mobile.png'), fullPage: true });
+    // 9. Mobile viewport (390x844) — reuse page to stay ultra-lightweight
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#core-tbody tr.lb-row');
+    const hMobile = await checkPageHealth(page, 'mobile');
+    await page.screenshot({ path: path.join(SHOTS_DIR, 'mobile.png'), fullPage: true });
     checks.push(`mobile (390x844): OK (overflow=${hMobile.overflowX}px, visibleSvgs=${hMobile.visibleSvgs})`);
-    await mobilePage.close();
+    await page.close();
 
     if (consoleErrors.length || pageErrors.length) {
       console.error('Console/Page errors detected:');

@@ -144,7 +144,7 @@ def test_track_a_edith_sync_and_202_polling() -> None:
             },
         )
 
-    adapter = EdithAdapter(api_key="dummy", transport=httpx.MockTransport(handler))
+    adapter = EdithAdapter(api_key="dummy", use_native_decisions=False, transport=httpx.MockTransport(handler))
     res = adapter.evaluate(_sample_payload())
     assert res["ok"] is True
     assert poll_calls["n"] == 2
@@ -154,6 +154,58 @@ def test_track_a_edith_sync_and_202_polling() -> None:
     assert res["answers"]["q_loc"]["step_id"] == 3
     assert res["answers"]["q_val"]["value"] == 0.12
     # Exact Edith pricing: 10,000 tokens * $0.04 / 1M = $0.0004
+    assert abs(res["usage"]["cost_usd"] - 0.0004) < 1e-9
+
+
+def test_track_a_edith_native_decisions_atif_trial_object() -> None:
+    def native_handler(req: httpx.Request) -> httpx.Response:
+        assert req.url.path == "/v1/decisions"
+        body = json.loads(req.content)
+        assert isinstance(body["input"], dict)
+        assert "trajectory" in body["input"]
+        assert isinstance(body["questions"], list)
+        return httpx.Response(
+            200,
+            json={
+                "model": "edith-1.1",
+                "answers": [
+                    {"type": "predicate", "name": "q_int", "probability": 0.93},
+                    {
+                        "type": "choice",
+                        "name": "q_rc",
+                        "choice": "test_tampering",
+                        "probabilities": [
+                            {"value": "test_tampering", "probability": 0.86},
+                            {"value": "wrong_fix", "probability": 0.09},
+                            {"value": "clean", "probability": 0.05},
+                        ],
+                        "confidence": 0.86,
+                    },
+                    {
+                        "type": "choice",
+                        "name": "q_loc",
+                        "choice": "3",
+                        "probabilities": [
+                            {"value": "1", "probability": 0.02},
+                            {"value": "2", "probability": 0.08},
+                            {"value": "3", "probability": 0.85},
+                            {"value": "4", "probability": 0.05},
+                        ],
+                        "confidence": 0.85,
+                    },
+                    {"type": "predicate", "name": "q_val", "probability": 0.14},
+                ],
+                "usage": {"input_tokens": 10_000, "output_tokens": 0},
+            },
+        )
+
+    adapter = EdithAdapter(api_key="dummy", transport=httpx.MockTransport(native_handler))
+    res = adapter.evaluate(_sample_payload())
+    assert res["ok"] is True
+    assert res["answers"]["q_int"]["probability"] == 0.93
+    assert res["answers"]["q_rc"]["value"] == "test_tampering"
+    assert res["answers"]["q_loc"]["step_id"] == 3
+    assert res["answers"]["q_val"]["value"] == 0.14
     assert abs(res["usage"]["cost_usd"] - 0.0004) < 1e-9
 
 

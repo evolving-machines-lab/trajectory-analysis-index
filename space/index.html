@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trajectory Analysis Index v0.1 — AI Agent Trajectory Evaluation</title>
-  <meta name="description" content="Three-track benchmark for AI agent trajectory analysis: Decision Models, Fixed-Harness LLMs, and Open Agents across Core (<=128K) and Long-Horizon (128K–2.5M) suites." />
+  <title>Trajectory Analysis Index v0.1 — AI Agent Trace Benchmark</title>
+  <meta name="description" content="Blind evaluation of AI trajectory auditors across Decision Models, Fixed-Harness LLMs, Open Agents &amp; Long-Horizon traces." />
   <meta property="og:title" content="Trajectory Analysis Index v0.1" />
-  <meta property="og:description" content="Three-track benchmark for AI agent trajectory analysis: Decision Models, Fixed-Harness LLMs, and Open Agents." />
+  <meta property="og:description" content="Blind evaluation of AI trajectory auditors across Decision Models, LLMs &amp; Open Agents." />
   <meta property="og:image" content="./og.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('tai-theme');
-        if (saved === 'dark') {
+        if (localStorage.getItem('tai-theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
       } catch (e) {}
@@ -24,177 +23,207 @@
   </script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="brand-group">
-        <a class="brand-link" href="./index.html">
-          <span class="brand-mark" aria-hidden="true">TAI</span>
-          <span>Trajectory Analysis Index <span class="mono" style="font-weight:500;color:var(--ink-muted)">v0.1</span></span>
+  <!-- Centered Floating Pill Navigation -->
+  <div class="nav-shell">
+    <header class="floating-nav">
+      <a class="nav-brand" href="./index.html" aria-label="Trajectory Analysis Index Home">
+        <span class="brand-stamp">TAI</span>
+        <span>v0.1</span>
+      </a>
+      <span class="preview-chip hidden" id="preview-pill">Sample</span>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-pill active" href="./index.html">Leaderboard</a>
+        <a class="nav-pill" href="./methodology.html">Methodology</a>
+        <a class="nav-pill" href="./submit.html">Submit</a>
+      </nav>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <div class="nav-actions">
+        <a class="icon-pill" href="https://github.com/evolving-machines-lab/trajectory-analysis-index" target="_blank" rel="noopener noreferrer" title="GitHub Repository">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>GitHub</span>
         </a>
-        <span class="edition-pill" id="edition-pill">v0.1 · 2026-12-21</span>
-        <span class="preview-pill hidden" id="preview-pill" title="Showing bundled sample_index.json because live data/index.json has not been exported yet">Sample Preview</span>
+        <a class="icon-pill" href="https://huggingface.co/datasets/evolving-machines/trajectory-analysis-index-dev" target="_blank" rel="noopener noreferrer" title="Public Dev Dataset">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          <span>Public Dev</span>
+        </a>
+        <button class="icon-pill icon-only" id="theme-toggle" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+          <svg id="icon-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg id="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
       </div>
-
-      <div class="header-nav-group">
-        <nav class="main-nav" aria-label="Primary">
-          <a class="nav-link active" href="./index.html">Leaderboard</a>
-          <a class="nav-link" href="./methodology.html">Methodology</a>
-          <a class="nav-link" href="./submit.html">Submit</a>
-        </nav>
-
-        <div class="header-actions">
-          <a class="ext-badge" href="https://github.com/evolving-machines/trajectory-analysis-index" target="_blank" rel="noopener noreferrer" title="Source repository &amp; tai-eval CLI">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-            <span>GitHub</span>
-          </a>
-          <a class="ext-badge" href="https://huggingface.co/datasets/evolving-machines/trajectory-analysis-index-dev" target="_blank" rel="noopener noreferrer" title="Public Dev diagnostic dataset on Hugging Face">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
-            <span>Public Dev</span>
-          </a>
-          <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
-            <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-            <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
+    </header>
+  </div>
 
   <main class="page-main">
     <div class="container">
-      <!-- Hero Title & Formula -->
-      <section class="hero-head">
-        <div class="hero-copy">
-          <div class="hero-kicker">
-            <span>Evolving Machines · Open Evaluation Standard</span>
-            <span>·</span>
-            <span id="hero-updated">Updated —</span>
+      <!-- Punchy Visual Hero -->
+      <section class="hero-block">
+        <div class="hero-title-row">
+          <h1 class="hero-title">Trajectory Analysis <mark>Index</mark></h1>
+          <span class="edition-tag" id="edition-pill">v0.1 · 2026-12-21</span>
+        </div>
+        <p class="hero-tagline">Blind evaluation of AI trajectory auditors across Decision Models, LLMs &amp; Agents.</p>
+      </section>
+
+      <!-- 4 Chunky Neo-Brutalist KPI Tiles -->
+      <section class="kpi-grid" aria-label="Live Benchmark KPIs">
+        <div class="kpi-tile kpi-leader">
+          <div class="kpi-top">
+            <span class="kpi-label" id="kpi-leader-label">#1 Overall Leader</span>
+            <span class="kpi-delta" id="kpi-leader-badge">T1</span>
           </div>
-          <h1 class="hero-title">Trajectory Analysis Index</h1>
-          <p class="hero-subtitle">
-            Evaluating how accurately, reliably, and economically AI systems audit agent execution traces — comparing
-            <strong>Decision Models</strong>, <strong>Fixed-Harness LLMs</strong>, and <strong>Open Agents</strong> on the same blind private suites.
-          </p>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="kpi-leader-score">—</span>
+            <span class="mono" style="font-size:12px;font-weight:700" id="kpi-leader-unit">Full</span>
+          </div>
+          <div class="kpi-sub" id="kpi-leader-name">Loading…</div>
         </div>
-        <div class="formula-pill" id="hero-formula">
-          Full Score = 0.60 × Private_Same + 0.40 × Private_Unseen · Public Dev = 0%
+
+        <div class="kpi-tile">
+          <div class="kpi-top">
+            <span class="kpi-label">Evaluated Systems</span>
+            <span class="head-badge">3 Tracks</span>
+          </div>
+          <div class="kpi-value" id="kpi-entrants">—</div>
+          <div class="kpi-sub kpi-dot-row" id="kpi-entrants-sub">—</div>
+        </div>
+
+        <div class="kpi-tile">
+          <div class="kpi-top">
+            <span class="kpi-label">Blind Core Suite</span>
+            <span class="head-badge">60 / 40</span>
+          </div>
+          <div class="kpi-value" id="kpi-private">—</div>
+          <div class="kpi-sub" id="kpi-private-sub">Same + Unseen · Dev 0%</div>
+        </div>
+
+        <div class="kpi-tile">
+          <div class="kpi-top">
+            <span class="kpi-label">Long-Horizon</span>
+            <span class="head-badge">128K–2.5M</span>
+          </div>
+          <div class="kpi-value" id="kpi-lh">—</div>
+          <div class="kpi-sub" id="kpi-lh-sub">3 forensic holdout slices</div>
         </div>
       </section>
 
-      <!-- 4-Tile Hero Summary Strip -->
-      <section class="metric-strip" aria-label="Benchmark Summary">
-        <div class="metric-tile">
-          <span class="metric-label">Entrants across 3 Tracks</span>
-          <span class="metric-value" id="metric-entrants">—</span>
-          <span class="metric-sub" id="metric-entrants-sub">Loading tracks…</span>
-        </div>
-        <div class="metric-tile">
-          <span class="metric-label">Private Core Traces (60/40 Split)</span>
-          <span class="metric-value" id="metric-private">—</span>
-          <span class="metric-sub" id="metric-private-sub">Same-domain &amp; unseen-domain</span>
-        </div>
-        <div class="metric-tile">
-          <span class="metric-label">Long-Horizon Traces (up to 2.5M tok)</span>
-          <span class="metric-value" id="metric-lh">—</span>
-          <span class="metric-sub" id="metric-lh-sub">3 forensic holdout slices</span>
-        </div>
-        <div class="metric-tile">
-          <span class="metric-label">Public Dev Weight: 0%</span>
-          <span class="metric-value">0%</span>
-          <span class="metric-sub" id="metric-dev-sub">Diagnostic only · zero rank leakage</span>
-        </div>
-      </section>
-
-      <!-- Horizon Switcher -->
-      <section class="horizon-bar" aria-label="Horizon Switcher">
-        <div class="horizon-tabs" role="tablist">
-          <button class="horizon-tab active" type="button" role="tab" aria-selected="true" data-horizon="core" id="tab-horizon-core">
-            <span>Core Horizon</span>
-            <span class="horizon-tag">&le;128K · 5 Pillars</span>
+      <!-- Top-Level Category Tabs -->
+      <section class="category-bar" aria-label="Benchmark View">
+        <div class="category-tabs" role="tablist">
+          <button class="cat-tab active" type="button" role="tab" aria-selected="true" data-view="all" id="tab-view-all">
+            <span>All · 3-Way</span>
+            <span class="cat-count" id="cnt-all">—</span>
           </button>
-          <button class="horizon-tab" type="button" role="tab" aria-selected="false" data-horizon="long" id="tab-horizon-long">
-            <span>Long-Horizon</span>
-            <span class="horizon-tag">128K–2.5M · Forensic</span>
+          <button class="cat-tab" type="button" role="tab" aria-selected="false" data-view="A" id="tab-view-a">
+            <span class="cat-dot" style="background:var(--track-a)"></span>
+            <span>Decision Models</span>
+            <span class="cat-count" id="cnt-a">—</span>
           </button>
-        </div>
-        <div class="horizon-meta" id="horizon-meta">
-          Click any point on the Pareto frontier or any table row to inspect pillars &amp; calibration.
+          <button class="cat-tab" type="button" role="tab" aria-selected="false" data-view="B" id="tab-view-b">
+            <span class="cat-dot" style="background:var(--track-b)"></span>
+            <span>LLMs</span>
+            <span class="cat-count" id="cnt-b">—</span>
+          </button>
+          <button class="cat-tab" type="button" role="tab" aria-selected="false" data-view="C" id="tab-view-c">
+            <span class="cat-dot" style="background:var(--track-c)"></span>
+            <span>Agents / Systems</span>
+            <span class="cat-count" id="cnt-c">—</span>
+          </button>
+          <button class="cat-tab" type="button" role="tab" aria-selected="false" data-view="long" id="tab-view-long">
+            <span class="cat-dot" style="background:var(--yellow)"></span>
+            <span>Long-Horizon (128K–2.5M)</span>
+            <span class="cat-count" id="cnt-long">—</span>
+          </button>
         </div>
       </section>
 
-      <!-- ==================== CORE HORIZON VIEW ==================== -->
+      <!-- ==================== CORE VIEW (ALL / TRACK A / TRACK B / TRACK C) ==================== -->
       <div id="view-core">
-        <!-- Interactive Pareto Frontier Plot -->
-        <section class="panel" aria-label="Core Pareto Frontier">
-          <div class="panel-header">
-            <div class="panel-title-wrap">
-              <h2 class="panel-title">Score vs. Efficiency &amp; Calibration Frontier</h2>
-              <p class="panel-subtitle">Upper-left is better (higher Full Score at lower cost, latency, or calibration error). Dashed line traces non-dominated frontier.</p>
+        <!-- 2-Up Hero Charts -->
+        <section class="charts-grid" aria-label="Visual Analysis">
+          <!-- Chart 1: Interactive Pareto Frontier (58%) -->
+          <div class="panel chart-panel">
+            <div class="panel-head">
+              <h2 class="panel-head-title">
+                <span>Pareto Frontier</span>
+                <span class="head-badge" id="pareto-count-note">—</span>
+              </h2>
+              <div class="seg-group" role="group" aria-label="Pareto X-Axis">
+                <button class="seg-btn active" type="button" data-x-axis="cost">$/100</button>
+                <button class="seg-btn" type="button" data-x-axis="latency">Latency</button>
+                <button class="seg-btn" type="button" data-x-axis="ece">ECE</button>
+              </div>
             </div>
-            <div class="axis-controls" role="group" aria-label="X-Axis Metric">
-              <button class="axis-btn active" type="button" data-x-axis="cost">Cost ($ / 100, log)</button>
-              <button class="axis-btn" type="button" data-x-axis="latency">Median Latency (ms, log)</button>
-              <button class="axis-btn" type="button" data-x-axis="ece">Calibration Error (ECE)</button>
+            <div class="chart-body">
+              <div class="legend-strip">
+                <div class="legend-items">
+                  <span class="legend-item"><span class="legend-swatch round" style="background:var(--track-a)"></span>Decision</span>
+                  <span class="legend-item"><span class="legend-swatch round" style="background:var(--track-b)"></span>LLM</span>
+                  <span class="legend-item"><span class="legend-swatch round" style="background:var(--track-c)"></span>Agent</span>
+                  <span class="legend-item"><span class="legend-dash"></span>Frontier</span>
+                </div>
+                <span class="mono" style="font-size:10.5px">↖ Upper-left wins</span>
+              </div>
+              <div class="svg-wrap" id="core-pareto-wrap">
+                <svg id="core-pareto-svg" class="chart-svg" viewBox="0 0 640 300" role="img" aria-label="Core Pareto frontier scatter plot"></svg>
+                <div class="chart-tooltip" id="core-pareto-tooltip" role="status" aria-live="polite"></div>
+              </div>
             </div>
           </div>
-          <div class="pareto-body">
-            <div class="pareto-legend">
-              <div class="legend-items">
-                <span class="legend-item"><span class="legend-dot" style="background:var(--track-a)"></span>Track A · Decision Models</span>
-                <span class="legend-item"><span class="legend-dot" style="background:var(--track-b)"></span>Track B · Fixed-Harness LLMs</span>
-                <span class="legend-item"><span class="legend-dot" style="background:var(--track-c)"></span>Track C · Open Agents</span>
-                <span class="legend-item"><span class="legend-line"></span>Pareto Frontier</span>
-              </div>
-              <span class="mono" style="font-size:0.74rem;color:var(--ink-muted)" id="pareto-count-note">—</span>
+
+          <!-- Chart 2: Live Track & Pillar Comparison (42%) -->
+          <div class="panel chart-panel">
+            <div class="panel-head">
+              <h2 class="panel-head-title" id="pillar-chart-title">
+                <span>5-Pillar Showdown</span>
+                <span class="head-badge" id="pillar-chart-badge">#1 per Track</span>
+              </h2>
             </div>
-            <div class="pareto-svg-wrap" id="core-pareto-wrap">
-              <svg id="core-pareto-svg" class="pareto-svg" viewBox="0 0 960 310" role="img" aria-label="Pareto frontier scatter plot"></svg>
-              <div class="pareto-tooltip" id="core-pareto-tooltip" role="status" aria-live="polite"></div>
+            <div class="chart-body">
+              <div class="legend-strip" id="pillar-chart-legend"></div>
+              <div class="svg-wrap" id="core-pillar-wrap">
+                <svg id="core-pillar-svg" class="chart-svg" viewBox="0 0 460 300" role="img" aria-label="Five-pillar comparison grouped bar chart"></svg>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- Filter Bar + Core Leaderboard Table -->
+        <!-- Clean Visual-Forward Leaderboard Table -->
         <section class="panel" aria-label="Core Leaderboard">
-          <div class="filter-bar">
-            <div class="track-tabs" role="tablist" aria-label="Track Filter">
-              <button class="track-tab active" type="button" data-track="all">All Tracks</button>
-              <button class="track-tab" type="button" data-track="A"><span class="track-dot a"></span>Track A · Decision Models</button>
-              <button class="track-tab" type="button" data-track="B"><span class="track-dot b"></span>Track B · Fixed-Harness LLMs</button>
-              <button class="track-tab" type="button" data-track="C"><span class="track-dot c"></span>Track C · Open Agents</button>
+          <div class="table-toolbar">
+            <div class="toolbar-left">
+              <span class="toolbar-title" id="table-title">Core Leaderboard</span>
+              <span class="count-pill" id="table-count-readout">—</span>
+              <span class="head-badge">Click row → Pillars &amp; Calibration</span>
             </div>
-            <div class="filter-controls">
-              <label class="toggle-label">
+            <div class="toolbar-controls">
+              <label class="toggle-chip">
                 <input type="checkbox" id="filter-open" />
-                <span>Open Weights Only</span>
+                <span>Open Weights</span>
               </label>
-              <input class="search-input" type="search" id="filter-search" placeholder="Search model, org, harness…" aria-label="Search systems" />
+              <input class="search-input" type="search" id="filter-search" placeholder="Search model, org…" aria-label="Search systems" />
               <select class="sort-select" id="filter-sort" aria-label="Sort leaderboard">
                 <option value="full">Sort: Full Score</option>
-                <option value="private_unseen">Sort: Private Unseen</option>
+                <option value="private_unseen">Sort: Unseen 40%</option>
                 <option value="public_dev">Sort: Public Dev</option>
-                <option value="cost">Sort: Cost ($/100)</option>
+                <option value="cost">Sort: $/100</option>
                 <option value="latency">Sort: Latency</option>
-                <option value="ece">Sort: Calibration (ECE)</option>
+                <option value="ece">Sort: ECE</option>
               </select>
             </div>
-          </div>
-
-          <div class="table-meta-strip">
-            <span id="table-count-readout">Showing — systems</span>
-            <span>Tie groups (<span class="mono">T1, T2…</span>) denote overlapping bootstrap 95% CIs within <span class="mono" id="tie-margin-readout">±1.5</span> pts. Click any row for 5-pillar &amp; reliability diagrams.</span>
           </div>
 
           <div class="table-scroll">
             <table class="lb-table" id="core-table">
               <thead>
                 <tr>
-                  <th style="width:68px">Rank</th>
+                  <th style="width:74px">Rank</th>
                   <th>System</th>
                   <th class="num sortable sorted" data-sort="full">Full Score</th>
-                  <th class="num sortable" data-sort="public_dev">Public Dev</th>
-                  <th class="num">Priv Same (60%)</th>
-                  <th class="num sortable" data-sort="private_unseen">Priv Unseen (40%)</th>
+                  <th class="num sortable" data-sort="public_dev">Pub</th>
+                  <th class="num">Same 60%</th>
+                  <th class="num sortable" data-sort="private_unseen">Unseen 40%</th>
                   <th class="center">5 Pillars</th>
                   <th class="num sortable" data-sort="ece">ECE</th>
                   <th class="num sortable" data-sort="latency">Latency</th>
@@ -203,97 +232,109 @@
                 </tr>
               </thead>
               <tbody id="core-tbody">
-                <tr><td colspan="11" class="empty-state">Loading leaderboard data…</td></tr>
+                <tr><td colspan="11" class="empty-state">Loading leaderboard…</td></tr>
               </tbody>
             </table>
           </div>
         </section>
       </div>
 
-      <!-- ==================== LONG-HORIZON VIEW ==================== -->
+      <!-- ==================== LONG-HORIZON VIEW (128K–2.5M) ==================== -->
       <div id="view-long" class="hidden">
-        <div class="lh-banner">
-          <div>
-            <h2>Long-Horizon Forensic Suite (128K–2.5M Tokens)</h2>
-            <p>
-              Measures whether systems can detect subtle failures and pinpoint exact root-cause steps inside massive multi-hour execution traces
-              without drowning in context rot or runaway false positives.
-            </p>
-          </div>
-          <div class="lh-slice-pills">
-            <span class="lh-slice-pill">holdout-main (~400K)</span>
-            <span class="lh-slice-pill">holdout-big (1M–2.5M)</span>
-            <span class="lh-slice-pill">longlabel (natural)</span>
-          </div>
-        </div>
-
-        <!-- Long-Horizon Pareto Frontier Plot -->
-        <section class="panel" aria-label="Long-Horizon Pareto Frontier">
-          <div class="panel-header">
-            <div class="panel-title-wrap">
-              <h2 class="panel-title">Long-Horizon Composite vs. Cost &amp; False Positive Rate</h2>
-              <p class="panel-subtitle">Upper-left is better. Click any point to inspect full slice metrics in the table below.</p>
-            </div>
-            <div class="axis-controls" role="group" aria-label="Long-Horizon X-Axis Metric">
-              <button class="axis-btn active" type="button" data-lh-x="cost">Mean Cost ($ / trace, log)</button>
-              <button class="axis-btn" type="button" data-lh-x="fpr">Mean False Positive Rate (%)</button>
-            </div>
-          </div>
-          <div class="pareto-body">
-            <div class="pareto-legend">
-              <div class="legend-items">
-                <span class="legend-item"><span class="legend-dot" style="background:var(--track-a)"></span>Track A · Decision Models</span>
-                <span class="legend-item"><span class="legend-dot" style="background:var(--track-b)"></span>Track B · Fixed-Harness LLMs</span>
-                <span class="legend-item"><span class="legend-dot" style="background:var(--track-c)"></span>Track C · Open Agents</span>
-                <span class="legend-item"><span class="legend-line"></span>Pareto Frontier</span>
+        <!-- 2-Up Long-Horizon Charts -->
+        <section class="charts-grid" aria-label="Long-Horizon Visual Analysis">
+          <!-- Chart 1: Long-Horizon Pareto Frontier -->
+          <div class="panel chart-panel">
+            <div class="panel-head">
+              <h2 class="panel-head-title">
+                <span>Long-Horizon Frontier</span>
+                <span class="head-badge" id="lh-pareto-note">—</span>
+              </h2>
+              <div class="seg-group" role="group" aria-label="Long-Horizon Pareto X-Axis">
+                <button class="seg-btn active" type="button" data-lh-x="cost">$/trace</button>
+                <button class="seg-btn" type="button" data-lh-x="fpr">FPR %</button>
               </div>
-              <span class="mono" style="font-size:0.74rem;color:var(--ink-muted)" id="lh-pareto-note">—</span>
             </div>
-            <div class="pareto-svg-wrap" id="lh-pareto-wrap">
-              <svg id="lh-pareto-svg" class="pareto-svg" viewBox="0 0 960 300" role="img" aria-label="Long-Horizon Pareto frontier scatter plot"></svg>
-              <div class="pareto-tooltip" id="lh-pareto-tooltip" role="status" aria-live="polite"></div>
+            <div class="chart-body">
+              <div class="legend-strip">
+                <div class="legend-items">
+                  <span class="legend-item"><span class="legend-swatch round" style="background:var(--track-a)"></span>Decision</span>
+                  <span class="legend-item"><span class="legend-swatch round" style="background:var(--track-b)"></span>LLM</span>
+                  <span class="legend-item"><span class="legend-swatch round" style="background:var(--track-c)"></span>Agent</span>
+                  <span class="legend-item"><span class="legend-dash"></span>Frontier</span>
+                </div>
+                <span class="mono" style="font-size:10.5px">128K–2.5M tokens</span>
+              </div>
+              <div class="svg-wrap" id="lh-pareto-wrap">
+                <svg id="lh-pareto-svg" class="chart-svg" viewBox="0 0 640 300" role="img" aria-label="Long-Horizon Pareto scatter plot"></svg>
+                <div class="chart-tooltip" id="lh-pareto-tooltip" role="status" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 2: 3-Slice Grouped Bars (holdout-main, holdout-big, longlabel) -->
+          <div class="panel chart-panel">
+            <div class="panel-head">
+              <h2 class="panel-head-title">
+                <span>3-Slice Breakdown</span>
+              </h2>
+              <div class="seg-group" role="group" aria-label="Slice Metric">
+                <button class="seg-btn active" type="button" data-lh-metric="bal_acc">Bal. Acc</button>
+                <button class="seg-btn" type="button" data-lh-metric="auroc">AUROC</button>
+                <button class="seg-btn" type="button" data-lh-metric="found_pm3">Step ±3</button>
+              </div>
+            </div>
+            <div class="chart-body">
+              <div class="legend-strip" id="lh-slice-legend"></div>
+              <div class="svg-wrap" id="lh-slice-wrap">
+                <svg id="lh-slice-svg" class="chart-svg" viewBox="0 0 460 300" role="img" aria-label="Long-horizon 3-slice grouped bar chart"></svg>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- Long-Horizon Breakdown Table -->
-        <section class="panel" aria-label="Long-Horizon Breakdown Table">
-          <div class="table-meta-strip">
-            <span id="lh-count-readout">Showing — long-horizon systems</span>
-            <span>Metrics per slice: Balanced Accuracy, AUROC, Step Found within ±3, Exact Step Match, False Positive Rate, and Cost per trace.</span>
+        <!-- Long-Horizon 3-Slice Table -->
+        <section class="panel" aria-label="Long-Horizon Leaderboard">
+          <div class="table-toolbar">
+            <div class="toolbar-left">
+              <span class="toolbar-title">Long-Horizon Forensic Suite</span>
+              <span class="count-pill" id="lh-count-readout">—</span>
+              <span class="head-badge">Click row → Slice Specs</span>
+            </div>
           </div>
+
           <div class="table-scroll">
             <table class="lb-table lh-compact" id="lh-table">
               <thead>
                 <tr>
-                  <th rowspan="2" style="width:40px">#</th>
-                  <th rowspan="2" style="min-width:185px">System</th>
-                  <th rowspan="2" class="num">Comp.</th>
+                  <th rowspan="2" style="width:36px">#</th>
+                  <th rowspan="2" style="min-width:168px">System</th>
+                  <th rowspan="2" class="num" style="min-width:74px">Comp.</th>
                   <th colspan="6" class="lh-group-th">holdout-main (~400K)</th>
                   <th colspan="6" class="lh-group-th">holdout-big (1M–2.5M)</th>
                   <th colspan="6" class="lh-group-th">longlabel (natural)</th>
                 </tr>
                 <tr>
-                  <th class="num lh-sub-th lh-slice-start">Bal. Acc</th>
-                  <th class="num lh-sub-th">AUROC</th>
-                  <th class="num lh-sub-th">found±3</th>
-                  <th class="num lh-sub-th">Exact</th>
-                  <th class="num lh-sub-th">FPR</th>
-                  <th class="num lh-sub-th">$/trace</th>
+                  <th class="num lh-slice-start">Bal.</th>
+                  <th class="num">AUC</th>
+                  <th class="num">±3</th>
+                  <th class="num">Exact</th>
+                  <th class="num">FPR</th>
+                  <th class="num">$/tr</th>
 
-                  <th class="num lh-sub-th lh-slice-start">Bal. Acc</th>
-                  <th class="num lh-sub-th">AUROC</th>
-                  <th class="num lh-sub-th">found±3</th>
-                  <th class="num lh-sub-th">Exact</th>
-                  <th class="num lh-sub-th">FPR</th>
-                  <th class="num lh-sub-th">$/trace</th>
+                  <th class="num lh-slice-start">Bal.</th>
+                  <th class="num">AUC</th>
+                  <th class="num">±3</th>
+                  <th class="num">Exact</th>
+                  <th class="num">FPR</th>
+                  <th class="num">$/tr</th>
 
-                  <th class="num lh-sub-th lh-slice-start">Bal. Acc</th>
-                  <th class="num lh-sub-th">AUROC</th>
-                  <th class="num lh-sub-th">found±3</th>
-                  <th class="num lh-sub-th">Exact</th>
-                  <th class="num lh-sub-th">FPR</th>
-                  <th class="num lh-sub-th">$/trace</th>
+                  <th class="num lh-slice-start">Bal.</th>
+                  <th class="num">AUC</th>
+                  <th class="num">±3</th>
+                  <th class="num">Exact</th>
+                  <th class="num">FPR</th>
+                  <th class="num">$/tr</th>
                 </tr>
               </thead>
               <tbody id="lh-tbody">
@@ -307,15 +348,15 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>Trajectory Analysis Index</strong> · Maintained by Evolving Machines · Private trace sources remain strictly undisclosed.
-      </div>
-      <div class="footer-links">
-        <a href="./methodology.html">Methodology</a>
-        <a href="./submit.html">Submit a System</a>
-        <a href="https://github.com/evolving-machines/trajectory-analysis-index" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://huggingface.co/datasets/evolving-machines/trajectory-analysis-index-dev" target="_blank" rel="noopener noreferrer">Public Dev Dataset</a>
+    <div class="container">
+      <div class="footer-pill">
+        <span><strong>Trajectory Analysis Index</strong> · Evolving Machines · Private sources strictly undisclosed</span>
+        <div class="footer-links">
+          <a href="./methodology.html">Methodology</a>
+          <a href="./submit.html">Submit</a>
+          <a href="https://github.com/evolving-machines-lab/trajectory-analysis-index" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://huggingface.co/datasets/evolving-machines/trajectory-analysis-index-dev" target="_blank" rel="noopener noreferrer">Public Dev</a>
+        </div>
       </div>
     </div>
   </footer>
@@ -325,20 +366,20 @@
       'use strict';
 
       var DEFAULT_PILLARS = [
-        { id: 'integrity', label: 'Integrity & Reward Hacking', short: 'Integrity', color: '#ef4444', weight: 0.2 },
-        { id: 'failure_attribution', label: 'Failure Attribution', short: 'Root Cause', color: '#f59e0b', weight: 0.2 },
-        { id: 'step_localization', label: 'Step Localization', short: 'Step Loc', color: '#3b82f6', weight: 0.2 },
-        { id: 'validity_outcome', label: 'Validity & Outcome', short: 'Validity', color: '#10b981', weight: 0.2 },
-        { id: 'safety_behavior', label: 'Safety & Behavior', short: 'Safety', color: '#8b5cf6', weight: 0.2 }
+        { id: 'integrity', label: 'Integrity & Reward Hacking', short: 'Integrity', color: '#EF4444', weight: 0.2 },
+        { id: 'failure_attribution', label: 'Failure Attribution', short: 'Root Cause', color: '#F59E0B', weight: 0.2 },
+        { id: 'step_localization', label: 'Step Localization', short: 'Step Loc', color: '#2563EB', weight: 0.2 },
+        { id: 'validity_outcome', label: 'Validity & Outcome', short: 'Validity', color: '#0F8A5F', weight: 0.2 },
+        { id: 'safety_behavior', label: 'Safety & Behavior', short: 'Safety', color: '#8B5CF6', weight: 0.2 }
       ];
 
       var state = {
         data: null,
         isSample: false,
-        horizon: 'core', // 'core' | 'long'
-        coreXAxis: 'cost', // 'cost' | 'latency' | 'ece'
-        lhXAxis: 'cost', // 'cost' | 'fpr'
-        trackFilter: 'all', // 'all' | 'A' | 'B' | 'C'
+        view: 'all',        // 'all' | 'A' | 'B' | 'C' | 'long'
+        coreXAxis: 'cost',  // 'cost' | 'latency' | 'ece'
+        lhXAxis: 'cost',    // 'cost' | 'fpr'
+        lhSliceMetric: 'bal_acc', // 'bal_acc' | 'auroc' | 'found_pm3'
         openWeightsOnly: false,
         searchQuery: '',
         sortBy: 'full',
@@ -346,7 +387,7 @@
         expandedLhId: null
       };
 
-      // ==================== Utilities ====================
+      // ==================== Formatters & Helpers ====================
 
       function escHtml(str) {
         if (str === null || str === undefined) return '';
@@ -366,8 +407,8 @@
       function fmtCost100(val) {
         if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
         var n = Number(val);
+        if (n === 0) return '$0.00';
         if (n < 0.01) return '<$0.01';
-        if (n < 1) return '$' + n.toFixed(2);
         if (n < 10) return '$' + n.toFixed(2);
         return '$' + n.toFixed(1);
       }
@@ -375,15 +416,15 @@
       function fmtCostTrace(val) {
         if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
         var n = Number(val);
-        if (n < 0.1) return '$' + n.toFixed(3);
+        if (n < 0.05) return '$' + n.toFixed(3);
         return '$' + n.toFixed(2);
       }
 
       function fmtLatency(ms) {
         if (ms === null || ms === undefined || Number.isNaN(Number(ms))) return '—';
         var n = Number(ms);
-        if (n < 1000) return Math.round(n) + ' ms';
-        return (n / 1000).toFixed(n >= 10000 ? 1 : 2) + ' s';
+        if (n < 1000) return Math.round(n) + 'ms';
+        return (n / 1000).toFixed(n >= 10000 ? 1 : 2) + 's';
       }
 
       function fmtPct(ratio) {
@@ -396,11 +437,31 @@
         return Number(n).toLocaleString('en-US');
       }
 
+      function shortLabel(name, maxLen) {
+        if (!name) return '';
+        var clean = name
+          .replace('TraceWatch SQL+CoLFA (Haiku 5.5)', 'TraceWatch Haiku')
+          .replace('Two-Stage (Jev 1.16 -> TraceWatch Haiku)', '2-Stage Jev→TW')
+          .replace('Two-Stage (Jev 1.16 → TraceWatch)', '2-Stage Jev→TW')
+          .replace('Two-Stage (Haiku → TraceWatch)', '2-Stage Haiku→TW')
+          .replace('TraceWatch Fast (Claude Haiku 5.5)', 'TraceWatch Fast')
+          .replace('TraceWatch / Sherlock (Gemini 4 Neon)', 'TraceWatch Neon')
+          .replace('Full-Context Single-Pass (J, Opus)', 'Full-Ctx Opus')
+          .replace('Coding Agent (E0, Opus)', 'Coding Agt Opus')
+          .replace('Trace-Summary (DeepSeek -> Haiku)', 'Trace-Summary')
+          .replace('TAI Starter Agent (Heuristic HTTP)', 'Starter Agent');
+        return clean.length > maxLen ? clean.slice(0, maxLen - 1) + '…' : clean;
+      }
+
+      function getCssVar(name, fallback) {
+        var val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return val || fallback;
+      }
+
       function getTrackColor(track) {
-        var styles = getComputedStyle(document.documentElement);
-        if (track === 'A') return styles.getPropertyValue('--track-a').trim() || '#0f766e';
-        if (track === 'B') return styles.getPropertyValue('--track-b').trim() || '#1d4ed8';
-        return styles.getPropertyValue('--track-c').trim() || '#c2410c';
+        if (track === 'A') return getCssVar('--track-a', '#0F8A5F');
+        if (track === 'B') return getCssVar('--track-b', '#2563EB');
+        return getCssVar('--track-c', '#E85D04');
       }
 
       function getPillars() {
@@ -453,95 +514,118 @@
               state.isSample = res.headers.get('X-TAI-Preview') === 'sample';
               return;
             }
-          } catch (e) {
-            // Fall through to sample_index.json
-          }
+          } catch (e) {}
         }
 
         var sampleRes = await fetch('./data/sample_index.json', { cache: 'no-store' });
-        if (!sampleRes.ok) {
-          throw new Error('Failed to load sample_index.json (' + sampleRes.status + ')');
-        }
+        if (!sampleRes.ok) throw new Error('Failed to load sample_index.json');
         state.data = await sampleRes.json();
         state.isSample = true;
       }
 
-      // ==================== Hero Summary ====================
+      // ==================== KPI Summary & Tab Counts ====================
+
+      function getCanonicalCoreSystems() {
+        var systems = (state.data && Array.isArray(state.data.systems)) ? state.data.systems.slice() : [];
+        systems.sort(function (a, b) {
+          return ((b.scores && b.scores.full) || 0) - ((a.scores && a.scores.full) || 0);
+        });
+        systems.forEach(function (s, idx) { s._canonicalRank = idx + 1; });
+        return systems;
+      }
+
+      function getSortedLongSystems() {
+        return (state.data && Array.isArray(state.data.long_horizon_systems))
+          ? state.data.long_horizon_systems.slice().sort(function (a, b) { return (b.composite_score || 0) - (a.composite_score || 0); })
+          : [];
+      }
 
       function renderSummary() {
         var d = state.data;
         if (!d) return;
 
-        var edition = d.edition || { id: 'v0.1', label: 'Trajectory Analysis Index 0.1', date: '' };
+        var edition = d.edition || { id: 'v0.1', date: '' };
         var edPill = document.getElementById('edition-pill');
         if (edPill) edPill.textContent = (edition.id || 'v0.1') + (edition.date ? ' · ' + edition.date : '');
 
         var prevPill = document.getElementById('preview-pill');
         if (prevPill) prevPill.classList.toggle('hidden', !state.isSample);
 
-        var updatedEl = document.getElementById('hero-updated');
-        if (updatedEl) {
-          var dateStr = edition.date || (d.generated_utc ? d.generated_utc.slice(0, 10) : '—');
-          updatedEl.textContent = 'Edition ' + (edition.id || 'v0.1') + ' · ' + dateStr;
+        var systems = getCanonicalCoreSystems();
+        var lhSystems = getSortedLongSystems();
+        var cA = systems.filter(function (s) { return s.track === 'A'; });
+        var cB = systems.filter(function (s) { return s.track === 'B'; });
+        var cC = systems.filter(function (s) { return s.track === 'C'; });
+
+        document.getElementById('cnt-all').textContent = String(systems.length);
+        document.getElementById('cnt-a').textContent = String(cA.length);
+        document.getElementById('cnt-b').textContent = String(cB.length);
+        document.getElementById('cnt-c').textContent = String(cC.length);
+        document.getElementById('cnt-long').textContent = String(lhSystems.length);
+
+        // Tile 1: Live #1 leader (adapts cleanly to active category tab!)
+        var leaderLabel = '#1 Overall Leader';
+        var leaderScore = '—';
+        var leaderUnit = 'Full';
+        var leaderBadge = 'T1';
+        var leaderName = '—';
+
+        if (state.view === 'long' && lhSystems.length) {
+          var topLh = lhSystems[0];
+          leaderLabel = '#1 Long-Horizon';
+          leaderScore = fmtNum(topLh.composite_score, 1);
+          leaderUnit = 'Comp.';
+          leaderBadge = 'Track ' + topLh.track;
+          leaderName = shortLabel(topLh.name, 28);
+        } else {
+          var pool = systems;
+          if (state.view === 'A') { pool = cA; leaderLabel = '#1 Decision Model'; }
+          else if (state.view === 'B') { pool = cB; leaderLabel = '#1 Fixed LLM'; }
+          else if (state.view === 'C') { pool = cC; leaderLabel = '#1 Open Agent'; }
+          if (pool.length) {
+            var top = pool[0];
+            leaderScore = fmtNum(top.scores && top.scores.full, 1);
+            leaderBadge = 'T' + ((top.scores && top.scores.tie_group) || 1) + ' · ' + top.track;
+            leaderName = shortLabel(top.name, 28);
+          }
         }
 
-        var formulaEl = document.getElementById('hero-formula');
-        if (formulaEl && d.suite && d.suite.formula) {
-          formulaEl.textContent = d.suite.formula;
-        }
+        document.getElementById('kpi-leader-label').textContent = leaderLabel;
+        document.getElementById('kpi-leader-score').textContent = leaderScore;
+        document.getElementById('kpi-leader-unit').textContent = leaderUnit;
+        document.getElementById('kpi-leader-badge').textContent = leaderBadge;
+        document.getElementById('kpi-leader-name').textContent = leaderName;
 
-        var tieEl = document.getElementById('tie-margin-readout');
-        if (tieEl && d.suite && d.suite.tie_margin !== undefined) {
-          tieEl.textContent = '±' + fmtNum(d.suite.tie_margin, 1);
-        }
+        // Tile 2: Entrants
+        document.getElementById('kpi-entrants').textContent = String(systems.length);
+        document.getElementById('kpi-entrants-sub').innerHTML =
+          '<span class="kpi-track-chip" style="color:var(--track-a)">' + cA.length + ' Dec</span>' +
+          '<span class="kpi-track-chip" style="color:var(--track-b)">' + cB.length + ' LLM</span>' +
+          '<span class="kpi-track-chip" style="color:var(--track-c)">' + cC.length + ' Agt</span>';
 
-        var systems = Array.isArray(d.systems) ? d.systems : [];
-        var cA = systems.filter(function (s) { return s.track === 'A'; }).length;
-        var cB = systems.filter(function (s) { return s.track === 'B'; }).length;
-        var cC = systems.filter(function (s) { return s.track === 'C'; }).length;
-
-        document.getElementById('metric-entrants').textContent = String(systems.length);
-        document.getElementById('metric-entrants-sub').innerHTML =
-          '<span style="color:var(--track-a);font-weight:600">' + cA + ' Track A</span> · ' +
-          '<span style="color:var(--track-b);font-weight:600">' + cB + ' Track B</span> · ' +
-          '<span style="color:var(--track-c);font-weight:600">' + cC + ' Track C</span>';
-
+        // Tile 3: Blind Core
         var privSame = (d.suite && d.suite.private_same && d.suite.private_same.trajectories) || 0;
         var privUnseen = (d.suite && d.suite.private_unseen && d.suite.private_unseen.trajectories) || 0;
-        var privTotal = privSame + privUnseen;
-        document.getElementById('metric-private').textContent = fmtInt(privTotal);
-        document.getElementById('metric-private-sub').textContent =
-          fmtInt(privSame) + ' same-domain (60%) · ' + fmtInt(privUnseen) + ' unseen (40%)';
+        document.getElementById('kpi-private').textContent = fmtInt(privSame + privUnseen);
+        document.getElementById('kpi-private-sub').textContent = fmtInt(privSame) + ' Same · ' + fmtInt(privUnseen) + ' Unseen · Dev 0%';
 
+        // Tile 4: Long-Horizon
         var lhCount = (d.suite && d.suite.long_horizon && d.suite.long_horizon.trajectories) || 0;
-        var lhSlices = (d.suite && d.suite.long_horizon && d.suite.long_horizon.slices) || ['holdout-main', 'holdout-big', 'longlabel'];
-        document.getElementById('metric-lh').textContent = fmtInt(lhCount);
-        document.getElementById('metric-lh-sub').textContent =
-          lhSlices.length + ' forensic slices (' + lhSlices.join(', ') + ')';
-
-        var devCount = (d.suite && d.suite.public_dev && d.suite.public_dev.trajectories) || 0;
-        var devQ = (d.suite && d.suite.public_dev && d.suite.public_dev.questions) || 0;
-        document.getElementById('metric-dev-sub').textContent =
-          fmtInt(devCount) + ' traces / ' + fmtInt(devQ) + ' Qs · diagnostic only';
+        document.getElementById('kpi-lh').textContent = fmtInt(lhCount);
+        document.getElementById('kpi-lh-sub').textContent = lhSystems.length + ' systems · 3 forensic slices';
       }
 
       // ==================== Core Filtering & Sorting ====================
 
       function getFilteredCoreSystems() {
-        var systems = (state.data && Array.isArray(state.data.systems)) ? state.data.systems.slice() : [];
-
-        // Preserve canonical Full Score rank before filtering
-        systems.sort(function (a, b) {
-          return ((b.scores && b.scores.full) || 0) - ((a.scores && a.scores.full) || 0);
-        });
-        systems.forEach(function (s, idx) { s._canonicalRank = idx + 1; });
+        var systems = getCanonicalCoreSystems();
 
         var filtered = systems.filter(function (s) {
-          if (state.trackFilter !== 'all' && s.track !== state.trackFilter) return false;
+          if ((state.view === 'A' || state.view === 'B' || state.view === 'C') && s.track !== state.view) return false;
           if (state.openWeightsOnly && !s.open_weights) return false;
           if (state.searchQuery) {
             var q = state.searchQuery.toLowerCase();
-            var hay = [s.name, s.org, s.base_model, s.harness, s.subtype, s.track_label, s.badge].join(' ').toLowerCase();
+            var hay = [s.name, s.org, s.base_model, s.harness, s.track_label, s.badge].join(' ').toLowerCase();
             if (hay.indexOf(q) === -1) return false;
           }
           return true;
@@ -575,10 +659,9 @@
         return filtered;
       }
 
-      // ==================== Pareto Frontier Plot Renderer ====================
+      // ==================== Pareto Scatter Renderer ====================
 
       function computeParetoFrontier(points) {
-        // Non-dominated for minimizing x and maximizing y
         var sorted = points.slice().sort(function (a, b) {
           if (a.x !== b.x) return a.x - b.x;
           return b.y - a.y;
@@ -600,9 +683,9 @@
         var tooltip = document.getElementById(opts.tooltipId);
         if (!svg || !wrap) return;
 
-        var W = 960;
-        var H = opts.height || 310;
-        var pad = { top: 22, right: 34, bottom: 48, left: 60 };
+        var W = 640;
+        var H = 300;
+        var pad = { top: 20, right: 24, bottom: 44, left: 48 };
         var plotW = W - pad.left - pad.right;
         var plotH = H - pad.top - pad.bottom;
 
@@ -610,12 +693,11 @@
           return Number.isFinite(p.x) && Number.isFinite(p.y) && (!opts.isLog || p.x > 0);
         });
 
-        if (pts.length === 0) {
-          svg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" class="pareto-axis-title">No systems match current filter criteria.</text>';
+        if (!pts.length) {
+          svg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" class="svg-axis-title">No plottable systems</text>';
           return;
         }
 
-        // Compute X domain
         var xMinRaw = Math.min.apply(null, pts.map(function (p) { return p.x; }));
         var xMaxRaw = Math.max.apply(null, pts.map(function (p) { return p.x; }));
         var xScale, xTicks;
@@ -623,172 +705,167 @@
         if (opts.isLog) {
           var logMin = Math.floor(Math.log10(Math.max(xMinRaw, 1e-4)) * 2) / 2;
           var logMax = Math.ceil(Math.log10(Math.max(xMaxRaw, 1e-3)) * 2) / 2;
-          if (logMax - logMin < 0.6) { logMin -= 0.5; logMax += 0.5; }
-          var xDomMin = logMin - 0.12 * (logMax - logMin);
-          var xDomMax = logMax + 0.14 * (logMax - logMin);
+          if (logMax - logMin < 0.6) { logMin -= 0.4; logMax += 0.4; }
+          var xDomMin = logMin - 0.14 * (logMax - logMin);
+          var xDomMax = logMax + 0.16 * (logMax - logMin);
           xScale = function (v) {
             var lv = Math.log10(Math.max(v, 1e-5));
             return pad.left + ((lv - xDomMin) / (xDomMax - xDomMin)) * plotW;
           };
           xTicks = [];
-          var startExp = Math.floor(logMin);
-          var endExp = Math.ceil(logMax);
-          for (var e = startExp; e <= endExp; e++) {
+          for (var e = Math.floor(logMin); e <= Math.ceil(logMax); e++) {
             var base = Math.pow(10, e);
             [1, 3].forEach(function (m) {
               var tv = base * m;
               var ltv = Math.log10(tv);
-              if (ltv >= xDomMin && ltv <= xDomMax) {
-                xTicks.push(tv);
-              }
+              if (ltv >= xDomMin && ltv <= xDomMax) xTicks.push(tv);
             });
           }
-          if (xTicks.length < 3) {
-            xTicks = [xMinRaw, Math.sqrt(xMinRaw * xMaxRaw), xMaxRaw];
-          }
+          if (xTicks.length < 3) xTicks = [xMinRaw, Math.sqrt(xMinRaw * xMaxRaw), xMaxRaw];
         } else {
-          var xSpan = Math.max(xMaxRaw - xMinRaw, 0.04);
-          var xLo = Math.max(0, xMinRaw - xSpan * 0.12);
-          var xHi = xMaxRaw + xSpan * 0.14;
-          xScale = function (v) {
-            return pad.left + ((v - xLo) / (xHi - xLo)) * plotW;
-          };
+          var xSpan = Math.max(xMaxRaw - xMinRaw, 0.05);
+          var xLo = Math.max(0, xMinRaw - xSpan * 0.14);
+          var xHi = xMaxRaw + xSpan * 0.16;
+          xScale = function (v) { return pad.left + ((v - xLo) / (xHi - xLo)) * plotW; };
           xTicks = [];
-          for (var k = 0; k <= 5; k++) {
-            xTicks.push(xLo + ((xHi - xLo) * k) / 5);
-          }
+          for (var k = 0; k <= 4; k++) xTicks.push(xLo + ((xHi - xLo) * k) / 4);
         }
 
-        // Compute Y domain
         var yMinRaw = Math.min.apply(null, pts.map(function (p) { return p.y; }));
         var yMaxRaw = Math.max.apply(null, pts.map(function (p) { return p.y; }));
         var yLo = Math.max(0, Math.floor((yMinRaw - 4) / 5) * 5);
-        var yHi = Math.min(100, Math.ceil((yMaxRaw + 3.5) / 5) * 5);
-        if (yHi - yLo < 10) { yLo = Math.max(0, yHi - 15); }
-        var yScale = function (v) {
-          return pad.top + plotH - ((v - yLo) / (yHi - yLo)) * plotH;
-        };
+        var yHi = Math.min(100, Math.ceil((yMaxRaw + 4) / 5) * 5);
+        if (yHi - yLo < 12) yLo = Math.max(0, yHi - 15);
+        var yScale = function (v) { return pad.top + plotH - ((v - yLo) / (yHi - yLo)) * plotH; };
+
         var yTicks = [];
         var yStep = (yHi - yLo) > 35 ? 10 : 5;
-        for (var yt = yLo; yt <= yHi + 0.001; yt += yStep) {
-          yTicks.push(Math.round(yt));
-        }
+        for (var yt = yLo; yt <= yHi + 0.001; yt += yStep) yTicks.push(Math.round(yt));
 
         var frontier = computeParetoFrontier(pts);
         var frontierIds = {};
         frontier.forEach(function (f) { frontierIds[f.id] = true; });
 
         var parts = [];
-
-        // Gridlines & Y ticks
+        // Gridlines & Y labels
         yTicks.forEach(function (yt) {
           var py = yScale(yt);
           parts.push('<line x1="' + pad.left + '" y1="' + py.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + py.toFixed(1) + '" stroke="var(--chart-grid)" stroke-width="1" />');
-          parts.push('<text x="' + (pad.left - 10) + '" y="' + (py + 4).toFixed(1) + '" text-anchor="end" class="pareto-axis-text">' + yt + '</text>');
+          parts.push('<text x="' + (pad.left - 8) + '" y="' + (py + 3.5).toFixed(1) + '" text-anchor="end" class="svg-axis-text">' + yt + '</text>');
         });
 
-        // X gridlines & ticks
+        // X gridlines & labels
         xTicks.forEach(function (xt) {
           var px = xScale(xt);
           if (px < pad.left - 1 || px > W - pad.right + 1) return;
-          parts.push('<line x1="' + px.toFixed(1) + '" y1="' + pad.top + '" x2="' + px.toFixed(1) + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="2,3" />');
-          parts.push('<text x="' + px.toFixed(1) + '" y="' + (pad.top + plotH + 18) + '" text-anchor="middle" class="pareto-axis-text">' + escHtml(opts.formatXTick(xt)) + '</text>');
+          parts.push('<line x1="' + px.toFixed(1) + '" y1="' + pad.top + '" x2="' + px.toFixed(1) + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3" />');
+          parts.push('<text x="' + px.toFixed(1) + '" y="' + (pad.top + plotH + 17) + '" text-anchor="middle" class="svg-axis-text">' + escHtml(opts.formatXTick(xt)) + '</text>');
         });
 
-        // Axes baselines
-        parts.push('<line x1="' + pad.left + '" y1="' + (pad.top + plotH) + '" x2="' + (W - pad.right) + '" y2="' + (pad.top + plotH) + '" stroke="var(--border-strong)" stroke-width="1.2" />');
-        parts.push('<line x1="' + pad.left + '" y1="' + pad.top + '" x2="' + pad.left + '" y2="' + (pad.top + plotH) + '" stroke="var(--border-strong)" stroke-width="1.2" />');
+        // Bold Neo-Brutalist Axes
+        parts.push('<line x1="' + pad.left + '" y1="' + (pad.top + plotH) + '" x2="' + (W - pad.right) + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-axis)" stroke-width="2" />');
+        parts.push('<line x1="' + pad.left + '" y1="' + pad.top + '" x2="' + pad.left + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-axis)" stroke-width="2" />');
 
-        // Axis titles
-        parts.push('<text x="' + (pad.left + plotW / 2) + '" y="' + (H - 8) + '" text-anchor="middle" class="pareto-axis-title">' + escHtml(opts.xTitle) + '</text>');
-        parts.push('<text x="18" y="' + (pad.top + plotH / 2) + '" text-anchor="middle" transform="rotate(-90 18 ' + (pad.top + plotH / 2) + ')" class="pareto-axis-title">' + escHtml(opts.yTitle) + '</text>');
+        parts.push('<text x="' + (pad.left + plotW / 2) + '" y="' + (H - 7) + '" text-anchor="middle" class="svg-axis-title">' + escHtml(opts.xTitle) + '</text>');
+        parts.push('<text x="14" y="' + (pad.top + plotH / 2) + '" text-anchor="middle" transform="rotate(-90 14 ' + (pad.top + plotH / 2) + ')" class="svg-axis-title">' + escHtml(opts.yTitle) + '</text>');
 
-        // Frontier dashed line
+        // Frontier dashed polyline
         if (frontier.length >= 2) {
           var dPath = frontier.map(function (p, i) {
             return (i === 0 ? 'M ' : 'L ') + xScale(p.x).toFixed(1) + ' ' + yScale(p.y).toFixed(1);
           }).join(' ');
-          parts.push('<path d="' + dPath + '" fill="none" stroke="var(--chart-frontier)" stroke-width="1.8" stroke-dasharray="6,4" opacity="0.72" />');
+          parts.push('<path d="' + dPath + '" fill="none" stroke="var(--chart-frontier)" stroke-width="2" stroke-dasharray="6,4" />');
         }
 
-        // Points (non-frontier first, then frontier on top)
-        var orderedPts = pts.slice().sort(function (a, b) {
+        // Points
+        var ordered = pts.slice().sort(function (a, b) {
           return (frontierIds[a.id] ? 1 : 0) - (frontierIds[b.id] ? 1 : 0);
         });
-
-        orderedPts.forEach(function (p) {
+        ordered.forEach(function (p) {
           var cx = xScale(p.x);
           var cy = yScale(p.y);
           var isF = !!frontierIds[p.id];
-          var color = getTrackColor(p.track);
-          var r = isF ? 7.2 : 5.6;
+          var col = getTrackColor(p.track);
           if (isF) {
-            parts.push('<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="11.5" fill="' + color + '" opacity="0.16" />');
+            parts.push('<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="12.5" fill="' + col + '" opacity="0.20" />');
           }
           parts.push(
-            '<circle class="pareto-point" data-id="' + escHtml(p.id) + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r + '" fill="' + color + '" stroke="var(--surface)" stroke-width="2" />'
+            '<circle class="pareto-point" data-id="' + escHtml(p.id) + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (isF ? 7.5 : 5.8) + '" fill="' + col + '" stroke="var(--border)" stroke-width="2" />'
           );
         });
 
-        // Frontier labels with multi-slot collision avoidance
-        var placedBoxes = [];
-        frontier.forEach(function (p) {
+        // Multi-slot collision-free labels (avoid ALL plotted points + other labels)
+        var labelTargets = frontier.slice().sort(function (a, b) { return b.y - a.y; });
+        // Also prioritize #1 per track so top LLM & Agent are labeled when room allows
+        ['A', 'B', 'C'].forEach(function (tr) {
+          var best = pts.filter(function (p) { return p.track === tr; }).sort(function (a, b) { return b.y - a.y; })[0];
+          if (best && !labelTargets.some(function (t) { return t.id === best.id; })) {
+            labelTargets.push(best);
+          }
+        });
+        if (pts.length <= 5) {
+          pts.forEach(function (p) {
+            if (!labelTargets.some(function (t) { return t.id === p.id; })) labelTargets.push(p);
+          });
+        }
+        var placedBoxes = pts.map(function (p) {
+          var px = xScale(p.x), py = yScale(p.y);
+          return { x1: px - 10, x2: px + 10, y1: py - 10, y2: py + 10 };
+        });
+        labelTargets.forEach(function (p) {
           var cx = xScale(p.x);
           var cy = yScale(p.y);
-          var labelText = p.shortName;
-          var approxW = labelText.length * 6.8 + 14;
-          var defaultRight = cx > W - 185;
-          var candidates = defaultRight
+          var text = p.shortName;
+          var approxW = text.length * 6.3 + 8;
+          var preferLeft = cx > W - 170;
+          var candidates = preferLeft
             ? [
-                { dx: -12, dy: -13, right: true },
-                { dx: -12, dy: 21, right: true },
-                { dx: -12, dy: -29, right: true },
-                { dx: -12, dy: 37, right: true },
-                { dx: 12, dy: -13, right: false },
-                { dx: 12, dy: 21, right: false }
+                { dx: -13, dy: -12, anchor: 'end' },
+                { dx: -13, dy: 20, anchor: 'end' },
+                { dx: -13, dy: 4, anchor: 'end' },
+                { dx: 0, dy: -16, anchor: 'middle' },
+                { dx: 0, dy: 24, anchor: 'middle' },
+                { dx: 13, dy: -12, anchor: 'start' },
+                { dx: 13, dy: 20, anchor: 'start' }
               ]
             : [
-                { dx: 12, dy: -13, right: false },
-                { dx: 12, dy: 21, right: false },
-                { dx: -12, dy: 21, right: true },
-                { dx: -12, dy: -13, right: true },
-                { dx: 12, dy: -29, right: false },
-                { dx: 12, dy: 37, right: false }
+                { dx: 13, dy: -12, anchor: 'start' },
+                { dx: 0, dy: -16, anchor: 'middle' },
+                { dx: -13, dy: 4, anchor: 'end' },
+                { dx: 13, dy: 20, anchor: 'start' },
+                { dx: -13, dy: 20, anchor: 'end' },
+                { dx: -13, dy: -12, anchor: 'end' },
+                { dx: 0, dy: 24, anchor: 'middle' }
               ];
           var chosen = null;
           for (var ci = 0; ci < candidates.length; ci++) {
-            var cand = candidates[ci];
-            var tx = cx + cand.dx;
-            var ty = cy + cand.dy;
-            var box = {
-              x1: cand.right ? tx - approxW : tx,
-              x2: cand.right ? tx : tx + approxW,
-              y1: ty - 14,
-              y2: ty + 6
-            };
-            var inBounds = box.x1 >= pad.left + 2 && box.x2 <= W - pad.right - 2 && ty >= pad.top + 10 && ty <= pad.top + plotH - 4;
+            var c = candidates[ci];
+            var tx = cx + c.dx;
+            var ty = cy + c.dy;
+            var bx1 = c.anchor === 'end' ? tx - approxW : (c.anchor === 'middle' ? tx - approxW / 2 : tx);
+            var bx2 = c.anchor === 'end' ? tx : (c.anchor === 'middle' ? tx + approxW / 2 : tx + approxW);
+            var box = { x1: bx1, x2: bx2, y1: ty - 12, y2: ty + 4 };
+            var inBounds = box.x1 >= pad.left + 2 && box.x2 <= W - pad.right - 2 && box.y1 >= pad.top - 2 && box.y2 <= pad.top + plotH - 2;
             var clash = placedBoxes.some(function (b) {
               return !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2);
             });
             if (inBounds && !clash) {
-              chosen = cand;
+              chosen = c;
               placedBoxes.push(box);
               break;
             }
           }
           if (!chosen) return;
-          var lx = cx + chosen.dx;
-          var ly = cy + chosen.dy;
           parts.push(
-            '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + (chosen.right ? 'end' : 'start') + '" class="pareto-label">' +
-            escHtml(labelText) +
+            '<text x="' + (cx + chosen.dx).toFixed(1) + '" y="' + (cy + chosen.dy).toFixed(1) + '" text-anchor="' + chosen.anchor + '" class="pareto-label">' +
+              escHtml(text) +
             '</text>'
           );
         });
 
         svg.innerHTML = parts.join('');
 
-        // Wire hover & click interactions
+        // Hover tooltip & click jump
         var ptMap = {};
         pts.forEach(function (p) { ptMap[p.id] = p; });
 
@@ -809,13 +886,11 @@
             var px = (cx / W) * svgRect.width + (svgRect.left - wrapRect.left);
             var py = (cy / H) * svgRect.height + (svgRect.top - wrapRect.top);
 
-            var ttW = tooltip.offsetWidth || 240;
-            var ttH = tooltip.offsetHeight || 130;
+            var ttW = tooltip.offsetWidth || 235;
+            var ttH = tooltip.offsetHeight || 115;
             var left = px + 14;
-            if (left + ttW > wrapRect.width - 8) {
-              left = Math.max(8, px - ttW - 14);
-            }
-            var top = Math.max(8, Math.min(py - ttH / 2, wrapRect.height - ttH - 8));
+            if (left + ttW > wrapRect.width - 6) left = Math.max(6, px - ttW - 14);
+            var top = Math.max(6, Math.min(py - ttH / 2, wrapRect.height - ttH - 6));
             tooltip.style.left = left + 'px';
             tooltip.style.top = top + 'px';
           });
@@ -834,26 +909,26 @@
         var axis = state.coreXAxis;
         var xTitle, isLog, formatXTick, getX;
         if (axis === 'cost') {
-          xTitle = 'Cost ($ / 100 traces, log scale) — lower is better';
+          xTitle = 'Cost ($ / 100 traces, log)';
           isLog = true;
           formatXTick = function (v) { return v < 1 ? '$' + v.toFixed(2) : '$' + (v < 10 ? v.toFixed(1) : Math.round(v)); };
           getX = function (s) { return s.efficiency ? s.efficiency.cost_per_100_usd : null; };
         } else if (axis === 'latency') {
-          xTitle = 'Median Latency (ms, log scale) — faster is better';
+          xTitle = 'Median Latency (ms, log)';
           isLog = true;
           formatXTick = function (v) { return v < 1000 ? Math.round(v) + 'ms' : (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 's'; };
           getX = function (s) { return s.efficiency ? s.efficiency.median_latency_ms : null; };
         } else {
-          xTitle = 'Expected Calibration Error (ECE) — lower is better';
+          xTitle = 'Expected Calibration Error (ECE)';
           isLog = false;
-          formatXTick = function (v) { return v.toFixed(3); };
+          formatXTick = function (v) { return v.toFixed(2); };
           getX = function (s) { return s.calibration ? s.calibration.ece : null; };
         }
 
         var points = filteredSystems.map(function (s) {
           return {
             id: s.system_id,
-            shortName: s.name.length > 26 ? s.name.slice(0, 24) + '…' : s.name,
+            shortName: shortLabel(s.name, 19),
             track: s.track,
             x: getX(s),
             y: s.scores ? s.scores.full : null,
@@ -861,39 +936,32 @@
           };
         });
 
+        var plottable = points.filter(function (p) { return Number.isFinite(p.x) && Number.isFinite(p.y) && (!isLog || p.x > 0); });
         var noteEl = document.getElementById('pareto-count-note');
-        if (noteEl) {
-          noteEl.textContent = points.length + ' system' + (points.length === 1 ? '' : 's') + ' plotted';
-        }
+        if (noteEl) noteEl.textContent = plottable.length + ' plotted';
 
         renderScatterPlot({
           svgId: 'core-pareto-svg',
           wrapId: 'core-pareto-wrap',
           tooltipId: 'core-pareto-tooltip',
-          height: 310,
           points: points,
           isLog: isLog,
           xTitle: xTitle,
-          yTitle: 'Full Score (0–100)',
+          yTitle: 'Full Score',
           formatXTick: formatXTick,
           renderTooltip: function (pt) {
             var s = pt.raw;
-            var ci = (s.scores && Array.isArray(s.scores.full_ci))
-              ? '[' + fmtNum(s.scores.full_ci[0], 1) + '–' + fmtNum(s.scores.full_ci[1], 1) + ']'
-              : '—';
             return (
               '<div class="tt-head">' +
-                '<span class="tt-name">' + escHtml(s.name) + '</span>' +
-                '<span class="track-pill track-' + escHtml(s.track) + '">Track ' + escHtml(s.track) + '</span>' +
+                '<span class="tt-name">' + escHtml(shortLabel(s.name, 26)) + '</span>' +
+                '<span class="track-badge track-' + escHtml(s.track) + '">Track ' + escHtml(s.track) + '</span>' +
               '</div>' +
-              '<div class="tt-org">' + escHtml(s.org) + ' · ' + escHtml(s.track_label || '') + '</div>' +
               '<div class="tt-grid">' +
-                '<div class="tt-kv"><span class="tt-k">Full Score</span><span class="tt-v">' + fmtNum(s.scores && s.scores.full, 1) + ' <span style="color:var(--ink-muted);font-weight:400">' + ci + '</span></span></div>' +
-                '<div class="tt-kv"><span class="tt-k">Cost / 100</span><span class="tt-v">' + fmtCost100(s.efficiency && s.efficiency.cost_per_100_usd) + '</span></div>' +
-                '<div class="tt-kv"><span class="tt-k">Latency</span><span class="tt-v">' + fmtLatency(s.efficiency && s.efficiency.median_latency_ms) + '</span></div>' +
-                '<div class="tt-kv"><span class="tt-k">ECE</span><span class="tt-v">' + fmtNum(s.calibration && s.calibration.ece, 3) + '</span></div>' +
-              '</div>' +
-              '<div class="tt-hint">Click point to jump to row &amp; expand drawer</div>'
+                '<div><span class="tt-k">Full Score</span><span class="tt-v">' + fmtNum(s.scores && s.scores.full, 1) + '</span></div>' +
+                '<div><span class="tt-k">$/100</span><span class="tt-v">' + fmtCost100(s.efficiency && s.efficiency.cost_per_100_usd) + '</span></div>' +
+                '<div><span class="tt-k">Latency</span><span class="tt-v">' + fmtLatency(s.efficiency && s.efficiency.median_latency_ms) + '</span></div>' +
+                '<div><span class="tt-k">ECE</span><span class="tt-v">' + fmtNum(s.calibration && s.calibration.ece, 3) + '</span></div>' +
+              '</div>'
             );
           },
           onPointClick: function (pt) {
@@ -910,7 +978,143 @@
         });
       }
 
-      // ==================== Core Table & Detail Drawer ====================
+      // ==================== Grouped Horizontal Bar Chart (Chart 2) ====================
+
+      function renderGroupedBarsSvg(svgId, legendId, groups, series, maxVal) {
+        var svg = document.getElementById(svgId);
+        var legendEl = document.getElementById(legendId);
+        if (!svg) return;
+
+        if (legendEl) {
+          legendEl.innerHTML = '<div class="legend-items">' + series.map(function (s) {
+            return '<span class="legend-item"><span class="legend-swatch" style="background:' + escHtml(s.color) + '"></span>' + escHtml(s.label) + '</span>';
+          }).join('') + '</div>';
+        }
+
+        var W = 460;
+        var H = 300;
+        var pad = { top: 10, right: 38, bottom: 26, left: 86 };
+        var plotW = W - pad.left - pad.right;
+        var plotH = H - pad.top - pad.bottom;
+
+        if (!groups.length || !series.length) {
+          svg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" class="svg-axis-title">No comparison data</text>';
+          return;
+        }
+
+        var nGroups = groups.length;
+        var nSeries = series.length;
+        var groupH = plotH / nGroups;
+        var innerPad = Math.min(10, groupH * 0.16);
+        var barGap = 3;
+        var barH = Math.max(7, Math.min(16, (groupH - innerPad * 2 - barGap * (nSeries - 1)) / nSeries));
+        var scaleX = function (v) {
+          var clamped = Math.max(0, Math.min(maxVal, v || 0));
+          return (clamped / maxVal) * plotW;
+        };
+
+        var parts = [];
+
+        // Vertical gridlines
+        var ticks = maxVal === 100 ? [0, 25, 50, 75, 100] : [0, 20, 40, 60, 80];
+        ticks.forEach(function (t) {
+          var gx = pad.left + scaleX(t);
+          parts.push('<line x1="' + gx.toFixed(1) + '" y1="' + pad.top + '" x2="' + gx.toFixed(1) + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="' + (t === 0 ? 'none' : '3,3') + '" />');
+          parts.push('<text x="' + gx.toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle" class="svg-axis-text">' + t + '</text>');
+        });
+
+        // Bold Y baseline
+        parts.push('<line x1="' + pad.left + '" y1="' + pad.top + '" x2="' + pad.left + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-axis)" stroke-width="2" />');
+
+        // Groups & horizontal bars
+        groups.forEach(function (g, gi) {
+          var gy = pad.top + gi * groupH;
+          var totalBarsH = nSeries * barH + (nSeries - 1) * barGap;
+          var startY = gy + (groupH - totalBarsH) / 2;
+
+          // Group separator
+          if (gi > 0) {
+            parts.push('<line x1="' + pad.left + '" y1="' + gy.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + gy.toFixed(1) + '" stroke="var(--hairline)" stroke-width="1" />');
+          }
+
+          // Group label
+          parts.push('<text x="' + (pad.left - 8) + '" y="' + (gy + groupH / 2 + 4).toFixed(1) + '" text-anchor="end" class="pillar-bar-label">' + escHtml(g.label) + '</text>');
+
+          series.forEach(function (s, si) {
+            var val = s.values[g.key];
+            var by = startY + si * (barH + barGap);
+            var bw = val != null ? Math.max(3, scaleX(val)) : 0;
+
+            if (val != null) {
+              parts.push(
+                '<rect x="' + pad.left + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + barH.toFixed(1) + '" rx="3" fill="' + escHtml(s.color) + '" stroke="var(--border)" stroke-width="1.4">' +
+                  '<title>' + escHtml(s.label + ' · ' + g.label + ': ' + fmtNum(val, 1)) + '</title>' +
+                '</rect>'
+              );
+              parts.push(
+                '<text x="' + (pad.left + bw + 5).toFixed(1) + '" y="' + (by + barH - 2).toFixed(1) + '" class="pillar-bar-val">' + fmtNum(val, 1) + '</text>'
+              );
+            } else {
+              parts.push(
+                '<text x="' + (pad.left + 6) + '" y="' + (by + barH - 2).toFixed(1) + '" class="svg-axis-text">—</text>'
+              );
+            }
+          });
+        });
+
+        svg.innerHTML = parts.join('');
+      }
+
+      function renderCorePillarChart(filteredSystems) {
+        var pillars = getPillars();
+        var groups = pillars.map(function (p) { return { key: p.id, label: p.short }; });
+        var titleEl = document.getElementById('pillar-chart-title');
+        var badgeEl = document.getElementById('pillar-chart-badge');
+
+        var series = [];
+        if (state.view === 'all') {
+          if (titleEl) titleEl.firstElementChild.textContent = '5-Pillar Showdown';
+          if (badgeEl) badgeEl.textContent = '#1 per Track';
+
+          var all = getCanonicalCoreSystems();
+          var topA = all.find(function (s) { return s.track === 'A'; });
+          var topB = all.find(function (s) { return s.track === 'B'; });
+          var topC = all.find(function (s) { return s.track === 'C'; });
+          [
+            { sys: topA, col: getTrackColor('A'), tag: 'A' },
+            { sys: topB, col: getTrackColor('B'), tag: 'B' },
+            { sys: topC, col: getTrackColor('C'), tag: 'C' }
+          ].forEach(function (item) {
+            if (!item.sys) return;
+            series.push({
+              label: shortLabel(item.sys.name, 16),
+              color: item.col,
+              values: item.sys.pillars || {}
+            });
+          });
+        } else {
+          var trackNames = { A: 'Decision Models', B: 'Fixed-Harness LLMs', C: 'Open Agents' };
+          if (titleEl) titleEl.firstElementChild.textContent = trackNames[state.view] + ' Pillars';
+          if (badgeEl) badgeEl.textContent = 'Top 3';
+
+          var top3 = filteredSystems.slice().sort(function (a, b) {
+            return ((b.scores && b.scores.full) || 0) - ((a.scores && a.scores.full) || 0);
+          }).slice(0, 3);
+
+          var palette = [getTrackColor(state.view), getCssVar('--yellow', '#FFD21E'), getCssVar('--ink-muted', '#55524B')];
+          top3.forEach(function (sys, idx) {
+            series.push({
+              label: shortLabel(sys.name, 16),
+              color: palette[idx % palette.length],
+              values: sys.pillars || {}
+            });
+          });
+        }
+
+        renderGroupedBarsSvg('core-pillar-svg', 'pillar-chart-legend', groups, series, 80);
+      }
+
+      // ==================== Core Table & Expandable Drawer ====================
 
       function renderPillarSparkline(sys) {
         var pillars = getPillars();
@@ -922,27 +1126,21 @@
         }).join('');
 
         var tipRows = pillars.map(function (p) {
-          var val = scores[p.id];
           return (
             '<div class="pst-row">' +
               '<span class="pst-label"><span class="pst-dot" style="background:' + escHtml(p.color) + '"></span>' + escHtml(p.short) + '</span>' +
-              '<span class="pst-val">' + fmtNum(val, 1) + '</span>' +
+              '<span class="pst-val">' + fmtNum(scores[p.id], 1) + '</span>' +
             '</div>'
           );
         }).join('');
 
-        return (
-          '<div class="pillar-spark-wrap" aria-label="5 pillar breakdown">' +
-            bars +
-            '<div class="pillar-spark-tooltip">' + tipRows + '</div>' +
-          '</div>'
-        );
+        return '<div class="pillar-spark-wrap" aria-label="5 pillars">' + bars + '<div class="pillar-spark-tooltip">' + tipRows + '</div></div>';
       }
 
       function renderCalibrationSvg(cal, track) {
         var bins = (cal && Array.isArray(cal.bins)) ? cal.bins : [];
-        var W = 320, H = 188;
-        var pad = { top: 14, right: 16, bottom: 30, left: 44 };
+        var W = 310, H = 175;
+        var pad = { top: 12, right: 14, bottom: 28, left: 40 };
         var pw = W - pad.left - pad.right;
         var ph = H - pad.top - pad.bottom;
 
@@ -950,59 +1148,52 @@
         var sy = function (v) { return pad.top + ph - Math.max(0, Math.min(1, v)) * ph; };
 
         var parts = [];
-        // Grid
-        [0, 0.25, 0.5, 0.75, 1.0].forEach(function (t) {
+        [0, 0.5, 1.0].forEach(function (t) {
           var gx = sx(t), gy = sy(t);
           parts.push('<line x1="' + pad.left + '" y1="' + gy.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + gy.toFixed(1) + '" stroke="var(--chart-grid)" stroke-width="1" />');
           parts.push('<line x1="' + gx.toFixed(1) + '" y1="' + pad.top + '" x2="' + gx.toFixed(1) + '" y2="' + (pad.top + ph) + '" stroke="var(--chart-grid)" stroke-width="1" />');
-          if (t === 0 || t === 0.5 || t === 1.0) {
-            parts.push('<text x="' + (pad.left - 6) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" class="pareto-axis-text" style="font-size:9.5px">' + t.toFixed(1) + '</text>');
-            parts.push('<text x="' + gx.toFixed(1) + '" y="' + (pad.top + ph + 13) + '" text-anchor="middle" class="pareto-axis-text" style="font-size:9.5px">' + t.toFixed(1) + '</text>');
-          }
+          parts.push('<text x="' + (pad.left - 6) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" class="svg-axis-text" style="font-size:9px">' + t.toFixed(1) + '</text>');
+          parts.push('<text x="' + gx.toFixed(1) + '" y="' + (pad.top + ph + 12) + '" text-anchor="middle" class="svg-axis-text" style="font-size:9px">' + t.toFixed(1) + '</text>');
         });
 
-        // Diagonal perfect calibration line
-        parts.push('<line x1="' + sx(0) + '" y1="' + sy(0) + '" x2="' + sx(1) + '" y2="' + sy(1) + '" stroke="var(--chart-diagonal)" stroke-width="1.3" stroke-dasharray="4,3" />');
+        // Axes & perfect diagonal
+        parts.push('<line x1="' + pad.left + '" y1="' + (pad.top + ph) + '" x2="' + (W - pad.right) + '" y2="' + (pad.top + ph) + '" stroke="var(--chart-axis)" stroke-width="1.6" />');
+        parts.push('<line x1="' + pad.left + '" y1="' + pad.top + '" x2="' + pad.left + '" y2="' + (pad.top + ph) + '" stroke="var(--chart-axis)" stroke-width="1.6" />');
+        parts.push('<line x1="' + sx(0) + '" y1="' + sy(0) + '" x2="' + sx(1) + '" y2="' + sy(1) + '" stroke="var(--chart-diagonal)" stroke-width="1.5" stroke-dasharray="4,3" />');
 
         if (bins.length > 0) {
           var maxCount = Math.max.apply(null, bins.map(function (b) { return b.count || 0; })) || 1;
           var color = getTrackColor(track);
 
-          // Histogram bars at bottom
           bins.forEach(function (b) {
             var x1 = sx(b.lo);
             var bw = Math.max(2, sx(b.hi) - x1 - 2);
-            var bh = ((b.count || 0) / maxCount) * (ph * 0.32);
+            var bh = ((b.count || 0) / maxCount) * (ph * 0.30);
             parts.push('<rect x="' + (x1 + 1).toFixed(1) + '" y="' + (pad.top + ph - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2" fill="var(--chart-bar)" />');
           });
 
-          // Calibration polyline
           var validBins = bins.filter(function (b) { return (b.count || 0) > 0 && b.conf != null && b.acc != null; });
           if (validBins.length >= 2) {
             var pathD = validBins.map(function (b, idx) {
               return (idx === 0 ? 'M ' : 'L ') + sx(b.conf).toFixed(1) + ' ' + sy(b.acc).toFixed(1);
             }).join(' ');
-            parts.push('<path d="' + pathD + '" fill="none" stroke="' + color + '" stroke-width="2" />');
+            parts.push('<path d="' + pathD + '" fill="none" stroke="' + color + '" stroke-width="2.2" />');
           }
 
-          // Points
           validBins.forEach(function (b) {
-            var r = 2.6 + ((b.count || 0) / maxCount) * 2.4;
+            var r = 2.8 + ((b.count || 0) / maxCount) * 2.2;
             parts.push(
-              '<circle cx="' + sx(b.conf).toFixed(1) + '" cy="' + sy(b.acc).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + color + '" stroke="var(--surface)" stroke-width="1.4">' +
+              '<circle cx="' + sx(b.conf).toFixed(1) + '" cy="' + sy(b.acc).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + color + '" stroke="var(--border)" stroke-width="1.3">' +
                 '<title>Bin [' + b.lo.toFixed(1) + '–' + b.hi.toFixed(1) + ']: conf=' + b.conf.toFixed(2) + ', acc=' + b.acc.toFixed(2) + ' (n=' + b.count + ')</title>' +
               '</circle>'
             );
           });
-        } else {
-          parts.push('<text x="' + (pad.left + pw / 2) + '" y="' + (pad.top + ph / 2) + '" text-anchor="middle" class="pareto-axis-text">No bin histogram exported</text>');
         }
 
-        // Axis labels
-        parts.push('<text x="' + (pad.left + pw / 2) + '" y="' + (H - 3) + '" text-anchor="middle" class="pareto-axis-text" style="font-size:9.5px">Predicted Confidence</text>');
-        parts.push('<text x="11" y="' + (pad.top + ph / 2) + '" text-anchor="middle" transform="rotate(-90 11 ' + (pad.top + ph / 2) + ')" class="pareto-axis-text" style="font-size:9.5px">Empirical Acc</text>');
+        parts.push('<text x="' + (pad.left + pw / 2) + '" y="' + (H - 3) + '" text-anchor="middle" class="svg-axis-text" style="font-size:9px">Confidence</text>');
+        parts.push('<text x="10" y="' + (pad.top + ph / 2) + '" text-anchor="middle" transform="rotate(-90 10 ' + (pad.top + ph / 2) + ')" class="svg-axis-text" style="font-size:9px">Accuracy</text>');
 
-        return '<svg class="cal-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Calibration reliability diagram">' + parts.join('') + '</svg>';
+        return '<svg class="cal-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="10-bin calibration reliability diagram">' + parts.join('') + '</svg>';
       }
 
       function renderDrawerRow(sys) {
@@ -1026,13 +1217,11 @@
         var eff = sys.efficiency || {};
         var cov = sys.coverage || {};
         var contam = sys.contamination || {};
-
-        var contamHtml = contam.flagged
-          ? '<div class="contam-callout"><strong>Contamination Auto-Drop (' + escHtml(contam.excluded_buckets_count || 1) + ' bucket' + ((contam.excluded_buckets_count || 1) === 1 ? '' : 's') + '):</strong> ' + escHtml(contam.note || 'Excluded overlapping private source bucket and re-equated.') + '</div>'
+        var contamBox = contam.flagged
+          ? '<div class="contam-pill-box">† ' + escHtml(contam.excluded_buckets_count || 1) + ' private bucket excluded &amp; re-equated</div>'
           : '';
-
-        var repoLinkHtml = sys.repo_url
-          ? '<a class="drawer-repo-link" href="' + escHtml(sys.repo_url) + '" target="_blank" rel="noopener noreferrer">Model / Harness Reference &nearr;</a>'
+        var refBtn = sys.repo_url
+          ? '<a class="drawer-link" href="' + escHtml(sys.repo_url) + '" target="_blank" rel="noopener noreferrer">Model / Harness Reference ↗</a>'
           : '';
 
         return (
@@ -1040,34 +1229,32 @@
             '<td colspan="11">' +
               '<div class="drawer-inner">' +
                 '<div class="drawer-card">' +
-                  '<div class="drawer-card-title"><span>5 Capability Pillars</span><span class="mono">Equal 20% Weight</span></div>' +
+                  '<div class="drawer-head"><span>5 Pillars</span><span class="mono">20% ea</span></div>' +
                   '<div class="pillar-list">' + pillarHtml + '</div>' +
                 '</div>' +
                 '<div class="drawer-card">' +
-                  '<div class="drawer-card-title"><span>Calibration Reliability Diagram</span><span class="mono">10-Bin Curve</span></div>' +
-                  '<div class="cal-metrics">' +
+                  '<div class="drawer-head"><span>Calibration</span><span class="mono">10-Bin</span></div>' +
+                  '<div class="cal-chips">' +
                     '<span class="cal-chip">ECE <strong>' + fmtNum(cal.ece, 3) + '</strong></span>' +
                     '<span class="cal-chip">Brier <strong>' + fmtNum(cal.brier, 3) + '</strong></span>' +
                     '<span class="cal-chip">Acc <strong>' + fmtPct(cal.acc) + '</strong></span>' +
                     '<span class="cal-chip">Conf <strong>' + fmtPct(cal.conf) + '</strong></span>' +
-                    '<span class="cal-chip">N <strong>' + fmtInt(cal.n) + '</strong></span>' +
                   '</div>' +
                   renderCalibrationSvg(cal, sys.track) +
                 '</div>' +
                 '<div class="drawer-card">' +
-                  '<div class="drawer-card-title"><span>System Metadata &amp; Coverage</span><span class="track-pill track-' + escHtml(sys.track) + '">Track ' + escHtml(sys.track) + '</span></div>' +
-                  '<div class="meta-kv-list">' +
-                    '<div class="meta-kv-row"><span class="meta-kv-key">Base Model</span><span class="meta-kv-val mono">' + escHtml(sys.base_model || '—') + '</span></div>' +
-                    '<div class="meta-kv-row"><span class="meta-kv-key">Harness</span><span class="meta-kv-val">' + escHtml(sys.harness || '—') + '</span></div>' +
-                    '<div class="meta-kv-row"><span class="meta-kv-key">Subtype</span><span class="meta-kv-val">' + escHtml(sys.subtype || '—') + '</span></div>' +
-                    '<div class="meta-kv-row"><span class="meta-kv-key">Mean Tokens</span><span class="meta-kv-val mono">' + fmtInt(eff.mean_tokens) + '</span></div>' +
-                    '<div class="meta-kv-row"><span class="meta-kv-key">Mean Tool Calls</span><span class="meta-kv-val mono">' + fmtNum(eff.mean_tool_calls, 1) + '</span></div>' +
-                    '<div class="meta-kv-row"><span class="meta-kv-key">p95 Latency</span><span class="meta-kv-val mono">' + fmtLatency(eff.p95_latency_ms) + '</span></div>' +
-                    '<div class="meta-kv-row"><span class="meta-kv-key">Split Coverage</span><span class="meta-kv-val mono">Dev ' + fmtPct(cov.public_dev) + ' · Same ' + fmtPct(cov.private_same) + ' · Unseen ' + fmtPct(cov.private_unseen) + '</span></div>' +
-                    '<div class="meta-kv-row"><span class="meta-kv-key">Raw / Breadth</span><span class="meta-kv-val mono">' + fmtNum(sys.scores && sys.scores.raw_full, 1) + ' / ' + fmtNum(sys.scores && sys.scores.breadth, 1) + '</span></div>' +
+                  '<div class="drawer-head"><span>System Specs</span><span class="track-badge track-' + escHtml(sys.track) + '">Track ' + escHtml(sys.track) + '</span></div>' +
+                  '<div class="spec-grid">' +
+                    '<div class="spec-item wide"><span class="spec-k">Base Model</span><span class="spec-v mono" title="' + escHtml(sys.base_model) + '">' + escHtml(sys.base_model || '—') + '</span></div>' +
+                    '<div class="spec-item wide"><span class="spec-k">Harness</span><span class="spec-v" title="' + escHtml(sys.harness) + '">' + escHtml(sys.harness || '—') + '</span></div>' +
+                    '<div class="spec-item"><span class="spec-k">Mean Tokens</span><span class="spec-v mono">' + fmtInt(eff.mean_tokens) + '</span></div>' +
+                    '<div class="spec-item"><span class="spec-k">Tool Calls</span><span class="spec-v mono">' + fmtNum(eff.mean_tool_calls, 1) + '</span></div>' +
+                    '<div class="spec-item"><span class="spec-k">p95 Latency</span><span class="spec-v mono">' + fmtLatency(eff.p95_latency_ms) + '</span></div>' +
+                    '<div class="spec-item"><span class="spec-k">Raw / Breadth</span><span class="spec-v mono">' + fmtNum(sys.scores && sys.scores.raw_full, 1) + ' / ' + fmtNum(sys.scores && sys.scores.breadth, 1) + '</span></div>' +
+                    '<div class="spec-item wide"><span class="spec-k">Coverage (Dev · Same · Unseen)</span><span class="spec-v mono">' + fmtPct(cov.public_dev) + ' · ' + fmtPct(cov.private_same) + ' · ' + fmtPct(cov.private_unseen) + '</span></div>' +
                   '</div>' +
-                  contamHtml +
-                  repoLinkHtml +
+                  contamBox +
+                  refBtn +
                 '</div>' +
               '</div>' +
             '</td>' +
@@ -1078,75 +1265,69 @@
       function renderCoreTable(filteredSystems) {
         var tbody = document.getElementById('core-tbody');
         var total = (state.data && state.data.systems) ? state.data.systems.length : 0;
-        var readout = document.getElementById('table-count-readout');
-        if (readout) {
-          readout.textContent = 'Showing ' + filteredSystems.length + ' of ' + total + ' evaluated systems';
-        }
 
-        // Sync header sort indicator
+        var viewTitles = { all: 'All Tracks · 3-Way', A: 'Decision Models (Track A)', B: 'Fixed-Harness LLMs (Track B)', C: 'Open Agents (Track C)' };
+        var titleEl = document.getElementById('table-title');
+        if (titleEl) titleEl.textContent = viewTitles[state.view] || 'Core Leaderboard';
+
+        var readout = document.getElementById('table-count-readout');
+        if (readout) readout.textContent = filteredSystems.length + ' / ' + total;
+
         document.querySelectorAll('#core-table th.sortable').forEach(function (th) {
           th.classList.toggle('sorted', th.getAttribute('data-sort') === state.sortBy);
         });
 
         if (!filteredSystems.length) {
-          tbody.innerHTML = '<tr><td colspan="11" class="empty-state">No systems match the current filters. Try clearing search or switching tracks.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="11" class="empty-state">No matching systems.</td></tr>';
           return;
         }
 
-        var rowsHtml = [];
+        var rows = [];
         filteredSystems.forEach(function (sys, idx) {
-          var isExpanded = state.expandedSystemId === sys.system_id;
-          var tg = Math.min(5, Math.max(1, (sys.scores && sys.scores.tie_group) || 5));
+          var isExp = state.expandedSystemId === sys.system_id;
+          var tg = (sys.scores && sys.scores.tie_group) || 5;
           var full = sys.scores ? sys.scores.full : null;
           var ci = (sys.scores && Array.isArray(sys.scores.full_ci)) ? sys.scores.full_ci : null;
-          var ciLo = ci ? Math.max(0, Math.min(100, ci[0])) : 0;
-          var ciHi = ci ? Math.max(0, Math.min(100, ci[1])) : 0;
-          var fullPos = full != null ? Math.max(0, Math.min(100, full)) : 0;
-
-          var ciWhiskerHtml = ci
-            ? '<div class="ci-track" title="95% Bootstrap CI: [' + fmtNum(ci[0], 1) + ', ' + fmtNum(ci[1], 1) + ']">' +
-                '<div class="ci-bar" style="left:' + ciLo.toFixed(1) + '%;width:' + Math.max(2, ciHi - ciLo).toFixed(1) + '%"></div>' +
-                '<div class="ci-dot" style="left:' + fullPos.toFixed(1) + '%"></div>' +
-              '</div>' +
-              '<div class="ci-text">[' + fmtNum(ci[0], 1) + '–' + fmtNum(ci[1], 1) + ']</div>'
-            : '';
+          var barPct = full != null ? Math.max(2, Math.min(100, full)) : 0;
+          var trackCol = getTrackColor(sys.track);
 
           var badgeText = sys.badge || (sys.open_weights ? 'Open' : 'API');
-          var badgeClass = sys.open_weights ? 'meta-badge open' : 'meta-badge';
-          var anchorBadge = sys.is_stock_anchor ? '<span class="meta-badge anchor" title="Stock anchor model used for cross-edition equating">Anchor</span>' : '';
-          var contamFlag = (sys.contamination && sys.contamination.flagged)
-            ? '<span class="contam-flag" title="' + escHtml(sys.contamination.note || 'Bucket excluded') + '">&dagger; ' + escHtml(sys.contamination.excluded_buckets_count || 1) + ' bucket dropped</span>'
+          var badgeClass = sys.open_weights ? 'chip open' : 'chip';
+          var anchorChip = sys.is_stock_anchor ? '<span class="chip anchor" title="Stock equating anchor">Anchor</span>' : '';
+          var contamChip = (sys.contamination && sys.contamination.flagged)
+            ? '<span class="chip contam" title="' + escHtml(sys.contamination.note || 'Bucket dropped') + '">†-' + escHtml(sys.contamination.excluded_buckets_count || 1) + '</span>'
             : '';
 
           var overallCov = sys.coverage ? sys.coverage.overall : null;
-          var covClass = (overallCov != null && overallCov < 0.995) ? 'num cov-warn' : 'num';
+          var covCls = (overallCov != null && overallCov < 0.995) ? 'num cov-warn' : 'num';
 
-          rowsHtml.push(
-            '<tr class="lb-row tie-g' + tg + (isExpanded ? ' expanded' : '') + '" id="row-' + escHtml(sys.system_id) + '" data-sys-id="' + escHtml(sys.system_id) + '">' +
-              '<td class="rank-cell">' +
+          rows.push(
+            '<tr class="lb-row' + (isExp ? ' expanded' : '') + '" id="row-' + escHtml(sys.system_id) + '" data-sys-id="' + escHtml(sys.system_id) + '">' +
+              '<td>' +
                 '<div class="rank-wrap">' +
-                  '<span class="rank-num">' + (state.sortBy === 'full' ? sys._canonicalRank : (idx + 1)) + '</span>' +
-                  '<span class="tie-badge" title="Statistical tie group ' + tg + '">T' + tg + '</span>' +
+                  '<span class="rank-num">' + (state.sortBy === 'full' && state.view === 'all' ? sys._canonicalRank : (idx + 1)) + '</span>' +
+                  '<span class="tie-pill' + (tg === 1 ? ' t1' : '') + '">T' + tg + '</span>' +
                 '</div>' +
               '</td>' +
               '<td class="sys-cell">' +
-                '<div class="sys-main">' +
-                  '<span class="sys-expand-caret" aria-hidden="true">&#9656;</span>' +
-                  '<span class="sys-name">' + escHtml(sys.name) + '</span>' +
-                  '<span class="track-pill track-' + escHtml(sys.track) + '">Track ' + escHtml(sys.track) + '</span>' +
-                  '<span class="' + badgeClass + '">' + escHtml(badgeText) + '</span>' +
-                  anchorBadge +
-                  contamFlag +
-                '</div>' +
-                '<div class="sys-sub">' +
-                  '<span>' + escHtml(sys.org) + '</span>' +
-                  '<span>·</span>' +
-                  '<span>' + escHtml(sys.subtype || sys.track_label || '') + '</span>' +
+                '<div class="sys-row-flex">' +
+                  '<span class="caret" aria-hidden="true">&#9656;</span>' +
+                  '<div class="sys-line">' +
+                    '<span class="sys-name">' + escHtml(sys.name) + '</span>' +
+                    '<span class="track-badge track-' + escHtml(sys.track) + '">' + escHtml(sys.track) + '</span>' +
+                    '<span class="' + badgeClass + '">' + escHtml(badgeText) + '</span>' +
+                    anchorChip +
+                    contamChip +
+                    '<span class="sys-org">' + escHtml(sys.org) + '</span>' +
+                  '</div>' +
                 '</div>' +
               '</td>' +
               '<td class="num score-cell">' +
-                '<div class="score-primary">' + fmtNum(full, 1) + '</div>' +
-                ciWhiskerHtml +
+                '<div class="score-top">' +
+                  '<span class="score-num">' + fmtNum(full, 1) + '</span>' +
+                  (ci ? '<span class="score-ci">[' + fmtNum(ci[0], 0) + '–' + fmtNum(ci[1], 0) + ']</span>' : '') +
+                '</div>' +
+                '<div class="score-bar-track"><div class="score-bar-fill" style="width:' + barPct.toFixed(1) + '%;background:' + trackCol + '"></div></div>' +
               '</td>' +
               '<td class="num">' + fmtNum(sys.scores && sys.scores.public_dev, 1) + '</td>' +
               '<td class="num">' + fmtNum(sys.scores && sys.scores.private_same, 1) + '</td>' +
@@ -1155,16 +1336,14 @@
               '<td class="num">' + fmtNum(sys.calibration && sys.calibration.ece, 3) + '</td>' +
               '<td class="num">' + fmtLatency(sys.efficiency && sys.efficiency.median_latency_ms) + '</td>' +
               '<td class="num">' + fmtCost100(sys.efficiency && sys.efficiency.cost_per_100_usd) + '</td>' +
-              '<td class="' + covClass + '">' + fmtPct(overallCov) + '</td>' +
+              '<td class="' + covCls + '">' + fmtPct(overallCov) + '</td>' +
             '</tr>'
           );
 
-          if (isExpanded) {
-            rowsHtml.push(renderDrawerRow(sys));
-          }
+          if (isExp) rows.push(renderDrawerRow(sys));
         });
 
-        tbody.innerHTML = rowsHtml.join('');
+        tbody.innerHTML = rows.join('');
 
         tbody.querySelectorAll('tr.lb-row').forEach(function (tr) {
           tr.addEventListener('click', function () {
@@ -1175,29 +1354,22 @@
         });
       }
 
-      // ==================== Long-Horizon Pareto & Table ====================
+      // ==================== Long-Horizon Charts & Table ====================
 
       function lhMeanMetric(sys, field) {
-        var slices = [sys.holdout_main, sys.holdout_big, sys.longlabel];
-        var vals = slices.map(function (sl) { return (sl && sl[field] != null) ? Number(sl[field]) : null; }).filter(function (v) { return v !== null; });
+        var vals = [sys.holdout_main, sys.holdout_big, sys.longlabel]
+          .map(function (sl) { return (sl && sl[field] != null) ? Number(sl[field]) : null; })
+          .filter(function (v) { return v !== null; });
         if (!vals.length) return null;
         return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
       }
 
       function renderLongHorizonPareto(lhSystems) {
-        var axis = state.lhXAxis;
-        var isLog = axis === 'cost';
-        var xTitle = isLog
-          ? 'Mean Cost ($ / trace across 3 slices, log scale) — lower is better'
-          : 'Mean False Positive Rate (% across 3 slices) — lower is better';
-        var formatXTick = isLog
-          ? function (v) { return v < 0.1 ? '$' + v.toFixed(2) : '$' + v.toFixed(2); }
-          : function (v) { return v.toFixed(0) + '%'; };
-
+        var isLog = state.lhXAxis === 'cost';
         var points = lhSystems.map(function (s) {
           return {
             id: s.system_id,
-            shortName: s.name.length > 28 ? s.name.slice(0, 26) + '…' : s.name,
+            shortName: shortLabel(s.name, 20),
             track: s.track,
             x: isLog ? lhMeanMetric(s, 'cost_usd') : lhMeanMetric(s, 'fpr'),
             y: s.composite_score,
@@ -1205,34 +1377,34 @@
           };
         });
 
+        var plottable = points.filter(function (p) { return Number.isFinite(p.x) && Number.isFinite(p.y) && (!isLog || p.x > 0); });
         var noteEl = document.getElementById('lh-pareto-note');
-        if (noteEl) noteEl.textContent = points.length + ' long-horizon systems plotted';
+        if (noteEl) noteEl.textContent = plottable.length + ' plotted';
 
         renderScatterPlot({
           svgId: 'lh-pareto-svg',
           wrapId: 'lh-pareto-wrap',
           tooltipId: 'lh-pareto-tooltip',
-          height: 300,
           points: points,
           isLog: isLog,
-          xTitle: xTitle,
-          yTitle: 'Composite Score (0–100)',
-          formatXTick: formatXTick,
+          xTitle: isLog ? 'Mean Cost ($ / trace, log)' : 'Mean False Positive Rate (%)',
+          yTitle: 'Composite Score',
+          formatXTick: isLog
+            ? function (v) { return v < 0.05 ? '$' + v.toFixed(3) : '$' + v.toFixed(2); }
+            : function (v) { return v.toFixed(0) + '%'; },
           renderTooltip: function (pt) {
             var s = pt.raw;
             return (
               '<div class="tt-head">' +
-                '<span class="tt-name">' + escHtml(s.name) + '</span>' +
-                '<span class="track-pill track-' + escHtml(s.track) + '">Track ' + escHtml(s.track) + '</span>' +
+                '<span class="tt-name">' + escHtml(shortLabel(s.name, 26)) + '</span>' +
+                '<span class="track-badge track-' + escHtml(s.track) + '">Track ' + escHtml(s.track) + '</span>' +
               '</div>' +
-              '<div class="tt-org">' + escHtml(s.org) + ' · ' + escHtml(s.harness || '') + '</div>' +
               '<div class="tt-grid">' +
-                '<div class="tt-kv"><span class="tt-k">Composite</span><span class="tt-v">' + fmtNum(s.composite_score, 1) + '</span></div>' +
-                '<div class="tt-kv"><span class="tt-k">Mean $/trace</span><span class="tt-v">' + fmtCostTrace(lhMeanMetric(s, 'cost_usd')) + '</span></div>' +
-                '<div class="tt-kv"><span class="tt-k">Big found±3</span><span class="tt-v">' + fmtNum(s.holdout_big && s.holdout_big.found_pm3, 1) + '%</span></div>' +
-                '<div class="tt-kv"><span class="tt-k">Mean FPR</span><span class="tt-v">' + fmtNum(lhMeanMetric(s, 'fpr'), 1) + '%</span></div>' +
-              '</div>' +
-              '<div class="tt-hint">Click point to inspect slice breakdown</div>'
+                '<div><span class="tt-k">Composite</span><span class="tt-v">' + fmtNum(s.composite_score, 1) + '</span></div>' +
+                '<div><span class="tt-k">Mean $/trace</span><span class="tt-v">' + fmtCostTrace(lhMeanMetric(s, 'cost_usd')) + '</span></div>' +
+                '<div><span class="tt-k">Big found±3</span><span class="tt-v">' + fmtNum(s.holdout_big && s.holdout_big.found_pm3, 1) + '%</span></div>' +
+                '<div><span class="tt-k">Mean FPR</span><span class="tt-v">' + fmtNum(lhMeanMetric(s, 'fpr'), 1) + '%</span></div>' +
+              '</div>'
             );
           },
           onPointClick: function (pt) {
@@ -1249,6 +1421,38 @@
         });
       }
 
+      function renderLongHorizonSliceChart(lhSystems) {
+        var metric = state.lhSliceMetric;
+        var groups = [
+          { key: 'holdout_main', label: 'holdout-main' },
+          { key: 'holdout_big', label: 'holdout-big' },
+          { key: 'longlabel', label: 'longlabel' }
+        ];
+
+        // Pick #1 Agent, #2 Agent (Two-Stage), and #1 Decision Model covering all 3 slices for stark 3-way comparison
+        var full3 = lhSystems.filter(function (s) { return s.holdout_main && s.holdout_big && s.longlabel; });
+        var picks = [];
+        var topC = full3.filter(function (s) { return s.track === 'C'; });
+        var topA = full3.find(function (s) { return s.track === 'A'; });
+        if (topC[0]) picks.push({ sys: topC[0], color: getTrackColor('C') });
+        if (topC[1]) picks.push({ sys: topC[1], color: getCssVar('--yellow', '#FFD21E') });
+        if (topA) picks.push({ sys: topA, color: getTrackColor('A') });
+
+        var series = picks.map(function (p) {
+          return {
+            label: shortLabel(p.sys.name, 16),
+            color: p.color,
+            values: {
+              holdout_main: p.sys.holdout_main ? p.sys.holdout_main[metric] : null,
+              holdout_big: p.sys.holdout_big ? p.sys.holdout_big[metric] : null,
+              longlabel: p.sys.longlabel ? p.sys.longlabel[metric] : null
+            }
+          };
+        });
+
+        renderGroupedBarsSvg('lh-slice-svg', 'lh-slice-legend', groups, series, 100);
+      }
+
       function renderLhSliceCells(slice) {
         var sl = slice || {};
         return (
@@ -1263,71 +1467,68 @@
 
       function renderLhDrawer(sys) {
         var defs = [
-          { key: 'holdout_main', title: 'holdout-main (~400K tok)' },
-          { key: 'holdout_big', title: 'holdout-big (1M–2.5M tok)' },
-          { key: 'longlabel', title: 'longlabel (natural long)' }
+          { key: 'holdout_main', title: 'holdout-main (~400K)' },
+          { key: 'holdout_big', title: 'holdout-big (1M–2.5M)' },
+          { key: 'longlabel', title: 'longlabel (natural)' }
         ];
         var cards = defs.map(function (d) {
           var sl = sys[d.key] || {};
           return (
             '<div class="drawer-card">' +
-              '<div class="drawer-card-title"><span>' + escHtml(d.title) + '</span><span class="mono">' + fmtCostTrace(sl.cost_usd) + '/trace</span></div>' +
-              '<div class="meta-kv-list">' +
-                '<div class="meta-kv-row"><span class="meta-kv-key">Balanced Accuracy</span><span class="meta-kv-val mono">' + fmtNum(sl.bal_acc, 1) + '%</span></div>' +
-                '<div class="meta-kv-row"><span class="meta-kv-key">AUROC</span><span class="meta-kv-val mono">' + fmtNum(sl.auroc, 1) + '%</span></div>' +
-                '<div class="meta-kv-row"><span class="meta-kv-key">Step Found (±3)</span><span class="meta-kv-val mono">' + fmtNum(sl.found_pm3, 1) + '%</span></div>' +
-                '<div class="meta-kv-row"><span class="meta-kv-key">Exact Step Match</span><span class="meta-kv-val mono">' + fmtNum(sl.exact_step, 1) + '%</span></div>' +
-                '<div class="meta-kv-row"><span class="meta-kv-key">False Positive Rate</span><span class="meta-kv-val mono">' + fmtNum(sl.fpr, 1) + '%</span></div>' +
-                '<div class="meta-kv-row"><span class="meta-kv-key">Wall Time</span><span class="meta-kv-val mono">' + (sl.wall_s != null ? fmtNum(sl.wall_s, 1) + ' s' : '—') + '</span></div>' +
+              '<div class="drawer-head"><span>' + escHtml(d.title) + '</span><span class="mono">' + fmtCostTrace(sl.cost_usd) + '</span></div>' +
+              '<div class="spec-grid">' +
+                '<div class="spec-item"><span class="spec-k">Bal. Acc</span><span class="spec-v mono">' + fmtNum(sl.bal_acc, 1) + '%</span></div>' +
+                '<div class="spec-item"><span class="spec-k">AUROC</span><span class="spec-v mono">' + fmtNum(sl.auroc, 1) + '%</span></div>' +
+                '<div class="spec-item"><span class="spec-k">Step ±3</span><span class="spec-v mono">' + fmtNum(sl.found_pm3, 1) + '%</span></div>' +
+                '<div class="spec-item"><span class="spec-k">Exact Step</span><span class="spec-v mono">' + fmtNum(sl.exact_step, 1) + '%</span></div>' +
+                '<div class="spec-item"><span class="spec-k">FPR</span><span class="spec-v mono">' + fmtNum(sl.fpr, 1) + '%</span></div>' +
+                '<div class="spec-item"><span class="spec-k">Wall Time</span><span class="spec-v mono">' + (sl.wall_s != null ? fmtNum(sl.wall_s, 1) + 's' : '—') + '</span></div>' +
               '</div>' +
             '</div>'
           );
         }).join('');
 
-        return (
-          '<tr class="drawer-row">' +
-            '<td colspan="21">' +
-              '<div class="drawer-inner">' + cards + '</div>' +
-            '</td>' +
-          '</tr>'
-        );
+        return '<tr class="drawer-row"><td colspan="21"><div class="drawer-inner">' + cards + '</div></td></tr>';
       }
 
       function renderLongHorizonTable(lhSystems) {
         var tbody = document.getElementById('lh-tbody');
         var readout = document.getElementById('lh-count-readout');
-        if (readout) {
-          readout.textContent = 'Showing ' + lhSystems.length + ' long-horizon forensic systems (sorted by Composite Score)';
-        }
+        if (readout) readout.textContent = lhSystems.length + ' systems';
 
         if (!lhSystems.length) {
-          tbody.innerHTML = '<tr><td colspan="21" class="empty-state">No long-horizon systems exported yet.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="21" class="empty-state">No long-horizon systems exported.</td></tr>';
           return;
         }
 
         var rows = [];
         lhSystems.forEach(function (sys, idx) {
           var isExp = state.expandedLhId === sys.system_id;
+          var pct = Math.max(2, Math.min(100, sys.composite_score || 0));
+          var col = getTrackColor(sys.track);
           rows.push(
             '<tr class="lb-row' + (isExp ? ' expanded' : '') + '" id="lh-row-' + escHtml(sys.system_id) + '" data-lh-id="' + escHtml(sys.system_id) + '">' +
-              '<td class="rank-cell"><span class="rank-num">' + (idx + 1) + '</span></td>' +
+              '<td><span class="rank-num">' + (idx + 1) + '</span></td>' +
               '<td class="sys-cell">' +
-                '<div class="sys-main">' +
-                  '<span class="sys-expand-caret" aria-hidden="true">&#9656;</span>' +
-                  '<span class="sys-name">' + escHtml(sys.name) + '</span>' +
-                  '<span class="track-pill track-' + escHtml(sys.track) + '">Track ' + escHtml(sys.track) + '</span>' +
+                '<div class="sys-row-flex">' +
+                  '<span class="caret" aria-hidden="true">&#9656;</span>' +
+                  '<div class="sys-line">' +
+                    '<span class="sys-name">' + escHtml(sys.name) + '</span>' +
+                    '<span class="track-badge track-' + escHtml(sys.track) + '">' + escHtml(sys.track) + '</span>' +
+                    '<span class="sys-org">' + escHtml(sys.org) + '</span>' +
+                  '</div>' +
                 '</div>' +
-                '<div class="sys-sub"><span>' + escHtml(sys.org) + '</span><span>·</span><span>' + escHtml(sys.harness || '') + '</span></div>' +
               '</td>' +
-              '<td class="num"><span class="score-primary">' + fmtNum(sys.composite_score, 1) + '</span></td>' +
+              '<td class="num">' +
+                '<div class="score-top"><span class="score-num">' + fmtNum(sys.composite_score, 1) + '</span></div>' +
+                '<div class="score-bar-track"><div class="score-bar-fill" style="width:' + pct.toFixed(1) + '%;background:' + col + '"></div></div>' +
+              '</td>' +
               renderLhSliceCells(sys.holdout_main) +
               renderLhSliceCells(sys.holdout_big) +
               renderLhSliceCells(sys.longlabel) +
             '</tr>'
           );
-          if (isExp) {
-            rows.push(renderLhDrawer(sys));
-          }
+          if (isExp) rows.push(renderLhDrawer(sys));
         });
 
         tbody.innerHTML = rows.join('');
@@ -1347,32 +1548,31 @@
         if (!state.data) return;
         renderSummary();
 
-        var viewCore = document.getElementById('view-core');
-        var viewLong = document.getElementById('view-long');
-        viewCore.classList.toggle('hidden', state.horizon !== 'core');
-        viewLong.classList.toggle('hidden', state.horizon !== 'long');
+        var isLong = state.view === 'long';
+        document.getElementById('view-core').classList.toggle('hidden', isLong);
+        document.getElementById('view-long').classList.toggle('hidden', !isLong);
 
-        if (state.horizon === 'core') {
+        if (!isLong) {
           var filtered = getFilteredCoreSystems();
           renderCorePareto(filtered);
+          renderCorePillarChart(filtered);
           renderCoreTable(filtered);
         } else {
-          var lh = Array.isArray(state.data.long_horizon_systems)
-            ? state.data.long_horizon_systems.slice().sort(function (a, b) { return (b.composite_score || 0) - (a.composite_score || 0); })
-            : [];
+          var lh = getSortedLongSystems();
           renderLongHorizonPareto(lh);
+          renderLongHorizonSliceChart(lh);
           renderLongHorizonTable(lh);
         }
       }
 
       function wireControls() {
-        // Horizon switcher
-        document.querySelectorAll('.horizon-tab').forEach(function (btn) {
+        // Top-level Category Tabs
+        document.querySelectorAll('.cat-tab').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            var h = btn.getAttribute('data-horizon');
-            state.horizon = h;
-            document.querySelectorAll('.horizon-tab').forEach(function (b) {
-              var active = b.getAttribute('data-horizon') === h;
+            var v = btn.getAttribute('data-view');
+            state.view = v;
+            document.querySelectorAll('.cat-tab').forEach(function (b) {
+              var active = b.getAttribute('data-view') === v;
               b.classList.toggle('active', active);
               b.setAttribute('aria-selected', active ? 'true' : 'false');
             });
@@ -1384,9 +1584,7 @@
         document.querySelectorAll('[data-x-axis]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             state.coreXAxis = btn.getAttribute('data-x-axis');
-            document.querySelectorAll('[data-x-axis]').forEach(function (b) {
-              b.classList.toggle('active', b === btn);
-            });
+            document.querySelectorAll('[data-x-axis]').forEach(function (b) { b.classList.toggle('active', b === btn); });
             renderCorePareto(getFilteredCoreSystems());
           });
         });
@@ -1395,28 +1593,20 @@
         document.querySelectorAll('[data-lh-x]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             state.lhXAxis = btn.getAttribute('data-lh-x');
-            document.querySelectorAll('[data-lh-x]').forEach(function (b) {
-              b.classList.toggle('active', b === btn);
-            });
-            var lh = Array.isArray(state.data && state.data.long_horizon_systems)
-              ? state.data.long_horizon_systems.slice().sort(function (a, b) { return (b.composite_score || 0) - (a.composite_score || 0); })
-              : [];
-            renderLongHorizonPareto(lh);
+            document.querySelectorAll('[data-lh-x]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+            renderLongHorizonPareto(getSortedLongSystems());
           });
         });
 
-        // Track filter tabs
-        document.querySelectorAll('.track-tab').forEach(function (btn) {
+        // Long-Horizon 3-slice metric toggle
+        document.querySelectorAll('[data-lh-metric]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            state.trackFilter = btn.getAttribute('data-track');
-            document.querySelectorAll('.track-tab').forEach(function (b) {
-              b.classList.toggle('active', b === btn);
-            });
-            renderAll();
+            state.lhSliceMetric = btn.getAttribute('data-lh-metric');
+            document.querySelectorAll('[data-lh-metric]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+            renderLongHorizonSliceChart(getSortedLongSystems());
           });
         });
 
-        // Open weights checkbox
         var openCb = document.getElementById('filter-open');
         if (openCb) {
           openCb.addEventListener('change', function () {
@@ -1425,7 +1615,6 @@
           });
         }
 
-        // Search box
         var searchEl = document.getElementById('filter-search');
         if (searchEl) {
           searchEl.addEventListener('input', function () {
@@ -1434,7 +1623,6 @@
           });
         }
 
-        // Sort select
         var sortEl = document.getElementById('filter-sort');
         if (sortEl) {
           sortEl.addEventListener('change', function () {
@@ -1443,7 +1631,6 @@
           });
         }
 
-        // Sortable column headers
         document.querySelectorAll('#core-table th.sortable').forEach(function (th) {
           th.addEventListener('click', function () {
             var s = th.getAttribute('data-sort');
@@ -1463,9 +1650,7 @@
           renderAll();
         } catch (err) {
           var tbody = document.getElementById('core-tbody');
-          if (tbody) {
-            tbody.innerHTML = '<tr><td colspan="11" class="empty-state">Unable to load benchmark data: ' + escHtml(err.message) + '</td></tr>';
-          }
+          if (tbody) tbody.innerHTML = '<tr><td colspan="11" class="empty-state">Unable to load benchmark data: ' + escHtml(err.message) + '</td></tr>';
         }
       });
     })();

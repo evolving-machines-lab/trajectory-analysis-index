@@ -25,48 +25,52 @@ function esc(s) {
 }
 
 function trackColor(t) {
-  if (t === 'A') return '#0f766e';
-  if (t === 'B') return '#1d4ed8';
-  return '#c2410c';
+  if (t === 'A') return '#0F8A5F';
+  if (t === 'B') return '#2563EB';
+  return '#E85D04';
 }
 
 function trackSoft(t) {
-  if (t === 'A') return '#e6f5f3';
-  if (t === 'B') return '#eaf0fd';
-  return '#fdf0e7';
+  if (t === 'A') return '#DDF5EB';
+  if (t === 'B') return '#E0EAFF';
+  return '#FFE8D9';
+}
+
+function shortName(name, max = 21) {
+  const c = String(name || '')
+    .replace('TraceWatch SQL+CoLFA (Haiku 5.5)', 'TraceWatch Haiku')
+    .replace('Two-Stage (Jev 1.16 -> TraceWatch Haiku)', '2-Stage Jev→TW');
+  return c.length > max ? c.slice(0, max - 1) + '…' : c;
 }
 
 function fmtCost(v) {
   if (v == null || Number.isNaN(Number(v))) return '—';
   const n = Number(v);
-  if (n < 1) return `$${n.toFixed(2)}`;
   if (n < 10) return `$${n.toFixed(2)}`;
   return `$${n.toFixed(1)}`;
 }
 
 function buildParetoSvg(systems) {
   const W = 500;
-  const H = 320;
-  const pad = { top: 22, right: 24, bottom: 44, left: 46 };
+  const H = 308;
+  const pad = { top: 20, right: 20, bottom: 42, left: 46 };
   const pw = W - pad.left - pad.right;
   const ph = H - pad.top - pad.bottom;
 
   const pts = systems
     .map((s) => ({
       id: s.system_id,
-      name: s.name.length > 20 ? s.name.slice(0, 18) + '…' : s.name,
+      name: shortName(s.name, 18),
       track: s.track,
       x: s.efficiency?.cost_per_100_usd,
       y: s.scores?.full,
     }))
     .filter((p) => Number.isFinite(p.x) && p.x > 0 && Number.isFinite(p.y));
 
-  if (!pts.length) {
-    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"></svg>`;
-  }
+  if (!pts.length) return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"></svg>`;
 
   const logMin = Math.floor(Math.log10(Math.min(...pts.map((p) => p.x))) * 2) / 2 - 0.15;
-  const logMax = Math.ceil(Math.log10(Math.max(...pts.map((p) => p.x))) * 2) / 2 + 0.2;
+  const logMax = Math.ceil(Math.log10(Math.max(...pts.map((p) => p.x))) * 2) / 2 + 0.18;
   const yMin = Math.max(0, Math.floor((Math.min(...pts.map((p) => p.y)) - 4) / 5) * 5);
   const yMax = Math.min(100, Math.ceil((Math.max(...pts.map((p) => p.y)) + 4) / 5) * 5);
 
@@ -85,33 +89,29 @@ function buildParetoSvg(systems) {
   const fSet = new Set(frontier.map((p) => p.id));
 
   const out = [];
-  // Horizontal grid
-  for (let y = yMin; y <= yMax; y += 5) {
+  for (let y = yMin; y <= yMax; y += 10) {
     const py = sy(y);
-    out.push(`<line x1="${pad.left}" y1="${py.toFixed(1)}" x2="${W - pad.right}" y2="${py.toFixed(1)}" stroke="#ebe8df" stroke-width="1"/>`);
-    if ((y - yMin) % 10 === 0 || y === yMax) {
-      out.push(`<text x="${pad.left - 8}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" fill="#7d796f">${y}</text>`);
-    }
+    out.push(`<line x1="${pad.left}" y1="${py.toFixed(1)}" x2="${W - pad.right}" y2="${py.toFixed(1)}" stroke="#DDD7C9" stroke-width="1"/>`);
+    out.push(`<text x="${pad.left - 8}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11" font-weight="600" fill="#55524B">${y}</text>`);
   }
 
-  // X ticks
-  for (const tick of [0.05, 0.2, 1, 5, 20]) {
+  for (const tick of [0.03, 0.1, 0.3, 1]) {
     const lt = Math.log10(tick);
     if (lt >= logMin && lt <= logMax) {
       const px = sx(tick);
-      out.push(`<line x1="${px.toFixed(1)}" y1="${pad.top}" x2="${px.toFixed(1)}" y2="${pad.top + ph}" stroke="#ebe8df" stroke-width="1" stroke-dasharray="2,3"/>`);
-      out.push(`<text x="${px.toFixed(1)}" y="${pad.top + ph + 18}" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" fill="#7d796f">$${tick < 1 ? tick.toFixed(2) : tick}</text>`);
+      out.push(`<line x1="${px.toFixed(1)}" y1="${pad.top}" x2="${px.toFixed(1)}" y2="${pad.top + ph}" stroke="#DDD7C9" stroke-width="1" stroke-dasharray="3,3"/>`);
+      out.push(`<text x="${px.toFixed(1)}" y="${pad.top + ph + 17}" text-anchor="middle" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11" font-weight="600" fill="#55524B">$${tick < 1 ? tick.toFixed(2) : tick}</text>`);
     }
   }
 
-  out.push(`<line x1="${pad.left}" y1="${pad.top + ph}" x2="${W - pad.right}" y2="${pad.top + ph}" stroke="#cfc9ba" stroke-width="1.3"/>`);
-  out.push(`<line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + ph}" stroke="#cfc9ba" stroke-width="1.3"/>`);
-  out.push(`<text x="${pad.left + pw / 2}" y="${H - 6}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#524f47">Cost ($ / 100 traces, log scale)</text>`);
-  out.push(`<text x="14" y="${pad.top + ph / 2}" text-anchor="middle" transform="rotate(-90 14 ${pad.top + ph / 2})" font-family="Inter, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#524f47">Full Score</text>`);
+  out.push(`<line x1="${pad.left}" y1="${pad.top + ph}" x2="${W - pad.right}" y2="${pad.top + ph}" stroke="#232323" stroke-width="2"/>`);
+  out.push(`<line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + ph}" stroke="#232323" stroke-width="2"/>`);
+  out.push(`<text x="${pad.left + pw / 2}" y="${H - 6}" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="11.5" font-weight="700" fill="#232323">Cost ($ / 100 traces, log)</text>`);
+  out.push(`<text x="14" y="${pad.top + ph / 2}" text-anchor="middle" transform="rotate(-90 14 ${pad.top + ph / 2})" font-family="Space Grotesk, Inter, sans-serif" font-size="11.5" font-weight="700" fill="#232323">Full Score</text>`);
 
   if (frontier.length >= 2) {
     const d = frontier.map((p, i) => `${i === 0 ? 'M' : 'L'} ${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`).join(' ');
-    out.push(`<path d="${d}" fill="none" stroke="#141413" stroke-width="2" stroke-dasharray="6,4" opacity="0.75"/>`);
+    out.push(`<path d="${d}" fill="none" stroke="#232323" stroke-width="2.2" stroke-dasharray="6,4"/>`);
   }
 
   for (const p of pts) {
@@ -120,33 +120,53 @@ function buildParetoSvg(systems) {
     const col = trackColor(p.track);
     const isF = fSet.has(p.id);
     if (isF) {
-      out.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="12" fill="${col}" opacity="0.16"/>`);
+      out.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="13" fill="${col}" opacity="0.22"/>`);
     }
-    out.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isF ? 7.5 : 5.5}" fill="${col}" stroke="#ffffff" stroke-width="2"/>`);
+    out.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isF ? 8 : 5.8}" fill="${col}" stroke="#232323" stroke-width="2"/>`);
   }
 
-  const placedOg = [];
-  frontier.forEach((p) => {
+  const labelTargets = [...frontier].sort((a, b) => b.y - a.y);
+  for (const tr of ['A', 'B', 'C']) {
+    const best = pts.filter((p) => p.track === tr).sort((a, b) => b.y - a.y)[0];
+    if (best && !labelTargets.some((t) => t.id === best.id)) labelTargets.push(best);
+  }
+  const placed = pts.map((p) => {
+    const px = sx(p.x), py = sy(p.y);
+    return { x1: px - 10, x2: px + 10, y1: py - 10, y2: py + 10 };
+  });
+  labelTargets.forEach((p) => {
     const cx = sx(p.x);
     const cy = sy(p.y);
-    const shortLbl = p.name.length > 20 ? p.name.slice(0, 19) + '…' : p.name;
-    const approxW = shortLbl.length * 6.8 + 14;
-    const cands = cx > W - 190
-      ? [{ dx: -12, dy: -13, right: true }, { dx: -12, dy: 21, right: true }, { dx: -12, dy: -28, right: true }, { dx: -12, dy: 36, right: true }]
-      : [{ dx: 12, dy: -13, right: false }, { dx: 12, dy: 21, right: false }, { dx: -12, dy: 21, right: true }, { dx: -12, dy: -13, right: true }, { dx: 12, dy: -28, right: false }, { dx: 12, dy: 36, right: false }];
+    const approxW = p.name.length * 6.5 + 8;
+    const cands = cx > W - 180
+      ? [
+          { dx: -13, dy: -12, anchor: 'end' },
+          { dx: 0, dy: -16, anchor: 'middle' },
+          { dx: -13, dy: 21, anchor: 'end' },
+          { dx: 0, dy: 24, anchor: 'middle' },
+          { dx: -13, dy: 4, anchor: 'end' }
+        ]
+      : [
+          { dx: 0, dy: -16, anchor: 'middle' },
+          { dx: 13, dy: -12, anchor: 'start' },
+          { dx: -13, dy: 4, anchor: 'end' },
+          { dx: 13, dy: 21, anchor: 'start' },
+          { dx: -13, dy: 21, anchor: 'end' },
+          { dx: 0, dy: 24, anchor: 'middle' }
+        ];
     let chosen = null;
     for (const c of cands) {
       const tx = cx + c.dx;
       const ty = cy + c.dy;
-      const box = { x1: c.right ? tx - approxW : tx, x2: c.right ? tx : tx + approxW, y1: ty - 14, y2: ty + 6 };
-      const ok = box.x1 >= pad.left && box.x2 <= W - pad.right && ty >= pad.top + 10 && ty <= pad.top + ph - 4;
-      const clash = placedOg.some((b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2));
-      if (ok && !clash) { chosen = c; placedOg.push(box); break; }
+      const x1 = c.anchor === 'end' ? tx - approxW : (c.anchor === 'middle' ? tx - approxW / 2 : tx);
+      const x2 = c.anchor === 'end' ? tx : (c.anchor === 'middle' ? tx + approxW / 2 : tx + approxW);
+      const box = { x1, x2, y1: ty - 12, y2: ty + 4 };
+      const ok = box.x1 >= pad.left + 2 && box.x2 <= W - pad.right - 2 && box.y1 >= pad.top - 2 && box.y2 <= pad.top + ph - 2;
+      const clash = placed.some((b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2));
+      if (ok && !clash) { chosen = c; placed.push(box); break; }
     }
     if (!chosen) return;
-    const lx = cx + chosen.dx;
-    const ly = cy + chosen.dy;
-    out.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${chosen.right ? 'end' : 'start'}" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="650" fill="#141413">${esc(shortLbl)}</text>`);
+    out.push(`<text x="${(cx + chosen.dx).toFixed(1)}" y="${(cy + chosen.dy).toFixed(1)}" text-anchor="${chosen.anchor}" font-family="Inter, sans-serif" font-size="10.8" font-weight="700" fill="#232323" stroke="#FBF8F1" stroke-width="3.5" paint-order="stroke">${esc(p.name)}</text>`);
   });
 
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">${out.join('')}</svg>`;
@@ -155,24 +175,31 @@ function buildParetoSvg(systems) {
 function buildOgHtml(data) {
   const systems = [...(data.systems || [])].sort((a, b) => (b.scores?.full || 0) - (a.scores?.full || 0));
   const top5 = systems.slice(0, 5);
+  const leader = systems[0];
   const privCount = (data.suite?.private_same?.trajectories || 0) + (data.suite?.private_unseen?.trajectories || 0);
   const lhCount = data.suite?.long_horizon?.trajectories || 0;
   const ed = data.edition || { id: 'v0.1', date: '2026-12-21' };
 
   const rowsHtml = top5
-    .map(
-      (s, i) => `
+    .map((s, i) => {
+      const score = s.scores?.full ?? 0;
+      const col = trackColor(s.track);
+      const t1 = (s.scores?.tie_group || 5) === 1;
+      return `
       <tr>
-        <td class="rank">#${i + 1}</td>
+        <td class="rank">#${i + 1} <span class="tp ${t1 ? 't1' : ''}">T${s.scores?.tie_group || i + 1}</span></td>
         <td>
-          <div class="sname">${esc(s.name)}</div>
+          <div class="sname">${esc(shortName(s.name, 26))}</div>
           <div class="sorg">${esc(s.org)}</div>
         </td>
-        <td><span class="tpill" style="background:${trackSoft(s.track)};color:${trackColor(s.track)}">Track ${esc(s.track)}</span></td>
-        <td class="num bold">${(s.scores?.full ?? 0).toFixed(1)}</td>
-        <td class="num muted">${fmtCost(s.efficiency?.cost_per_100_usd)}</td>
-      </tr>`
-    )
+        <td><span class="tbadge" style="background:${trackSoft(s.track)};color:${col};border-color:${col}">${esc(s.track)}</span></td>
+        <td class="num">
+          <div class="sval">${score.toFixed(1)}</div>
+          <div class="sbar"><div class="sfill" style="width:${Math.min(100, score).toFixed(0)}%;background:${col}"></div></div>
+        </td>
+        <td class="num cost">${fmtCost(s.efficiency?.cost_per_100_usd)}</td>
+      </tr>`;
+    })
     .join('');
 
   return `<!DOCTYPE html>
@@ -184,133 +211,183 @@ function buildOgHtml(data) {
   html, body {
     margin: 0; padding: 0;
     width: 1200px; height: 630px; overflow: hidden;
-    background: #faf9f5; color: #141413;
+    background-color: #E9E6DD;
+    background-image: radial-gradient(#D8D3C8 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
+    color: #232323;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .card {
+  .canvas {
     width: 1200px; height: 630px;
-    padding: 40px 48px 34px;
+    padding: 32px 42px 26px;
     display: flex; flex-direction: column; justify-content: space-between;
-    border: 1px solid #e5e2d9;
   }
   .top {
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
   }
   .brand-row {
-    display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
   }
-  .mark {
+  .stamp {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 34px; height: 34px; border-radius: 8px;
-    background: #141413; color: #faf9f5;
-    font-family: "JetBrains Mono", ui-monospace, monospace;
-    font-weight: 700; font-size: 13px;
+    padding: 3px 9px; border-radius: 7px;
+    background: #FFD21E; color: #232323;
+    border: 2px solid #232323; box-shadow: 2px 2px 0 #232323;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-weight: 700; font-size: 12px;
   }
-  .kicker {
-    font-family: "JetBrains Mono", ui-monospace, monospace;
-    font-size: 13px; color: #7d796f; text-transform: uppercase; letter-spacing: 0.07em;
+  .ed {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px; font-weight: 700; color: #55524B;
+    background: #FBF8F1; border: 2px solid #232323; border-radius: 999px;
+    padding: 2px 10px;
   }
   h1 {
-    margin: 0 0 6px; font-size: 38px; line-height: 1.08; letter-spacing: -0.03em; font-weight: 750;
+    margin: 0 0 6px; font-size: 40px; line-height: 1.05; letter-spacing: -0.035em; font-weight: 800;
+  }
+  h1 mark {
+    background: #FFD21E; color: #232323;
+    padding: 0 11px 2px; border-radius: 9px;
+    border: 2px solid #232323; box-shadow: 3px 3px 0 #232323;
   }
   .sub {
-    margin: 0; font-size: 16px; color: #524f47; max-width: 740px;
+    margin: 0; font-size: 15px; font-weight: 600; color: #55524B;
   }
-  .stats {
-    display: flex; gap: 12px; flex-shrink: 0;
+  .kpis { display: flex; gap: 12px; flex-shrink: 0; }
+  .kpi {
+    background: #FBF8F1; border: 2px solid #232323; border-radius: 12px;
+    box-shadow: 4px 4px 0 #232323; padding: 10px 14px; min-width: 126px;
   }
-  .stat {
-    background: #ffffff; border: 1px solid #e5e2d9; border-radius: 10px;
-    padding: 10px 14px; min-width: 118px;
-  }
-  .stat-k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #7d796f; font-weight: 650; }
-  .stat-v { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 22px; font-weight: 700; margin-top: 2px; }
+  .kpi.y { background: #FFD21E; }
+  .kpi-k { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #55524B; }
+  .kpi.y .kpi-k { color: #232323; }
+  .kpi-v { font-size: 26px; font-weight: 800; line-height: 1.1; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi-s { font-size: 11px; font-weight: 600; color: #55524B; margin-top: 1px; white-space: nowrap; }
+  .kpi.y .kpi-s { color: #232323; }
+
   .grid {
-    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: stretch;
+    display: grid; grid-template-columns: 1.06fr 0.94fr; gap: 22px; align-items: stretch;
   }
-  .box {
-    background: #ffffff; border: 1px solid #e5e2d9; border-radius: 12px; padding: 18px 20px;
+  .card {
+    background: #FBF8F1; border: 2px solid #232323; border-radius: 12px;
+    box-shadow: 4px 4px 0 #232323; overflow: hidden; display: flex; flex-direction: column;
   }
-  .box-title {
+  .card-head {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #524f47;
-    margin-bottom: 12px;
+    padding: 10px 16px; background: #F2EDE1; border-bottom: 2px solid #232323;
+    font-size: 13px; font-weight: 800; letter-spacing: -0.01em;
   }
+  .pill {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 700;
+    padding: 2px 8px; border-radius: 6px; border: 1.5px solid #232323; background: #FBF8F1;
+  }
+  .card-body { padding: 8px 14px 10px; flex: 1; display: flex; align-items: center; }
+
   table { width: 100%; border-collapse: collapse; }
   th {
-    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #7d796f;
-    padding: 0 6px 8px; border-bottom: 1px solid #e5e2d9;
+    text-align: left; font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px; font-weight: 700; text-transform: uppercase; color: #55524B;
+    padding: 4px 6px 8px; border-bottom: 2px solid #232323;
   }
-  th.num, td.num { text-align: right; font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
-  td { padding: 9px 6px; border-bottom: 1px solid #f0ede4; vertical-align: middle; }
+  th.num, td.num { text-align: right; font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  td { padding: 8px 6px; border-bottom: 1.5px solid #E2DDD0; vertical-align: middle; }
   tr:last-child td { border-bottom: none; }
-  .rank { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; color: #7d796f; width: 36px; }
-  .sname { font-weight: 650; font-size: 14.5px; color: #141413; }
-  .sorg { font-size: 12px; color: #7d796f; }
-  .tpill {
-    display: inline-block; padding: 2px 8px; border-radius: 999px;
-    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; font-weight: 700;
+  .rank { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+  .tp { font-size: 9.5px; padding: 1px 4px; border-radius: 4px; border: 1.5px solid #232323; background: #F2EDE1; }
+  .tp.t1 { background: #FFD21E; }
+  .sname { font-weight: 700; font-size: 13.5px; color: #232323; }
+  .sorg { font-size: 11px; color: #55524B; }
+  .tbadge {
+    display: inline-block; padding: 1px 6px; border-radius: 5px; border: 1.5px solid;
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 700;
   }
-  .bold { font-weight: 750; font-size: 15.5px; }
-  .muted { color: #524f47; font-size: 13.5px; }
+  .sval { font-weight: 800; font-size: 14.5px; }
+  .sbar { width: 78px; height: 6px; background: #ECE7DA; border: 1px solid #232323; border-radius: 4px; overflow: hidden; margin-left: auto; margin-top: 3px; }
+  .sfill { height: 100%; }
+  .cost { font-size: 12.5px; font-weight: 600; color: #55524B; }
+
   .foot {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 13px; color: #7d796f;
-    border-top: 1px solid #e5e2d9; padding-top: 12px;
+    padding: 9px 16px; background: #FBF8F1;
+    border: 2px solid #232323; border-radius: 12px; box-shadow: 3px 3px 0 #232323;
+    font-size: 12.5px; font-weight: 700;
   }
-  .legend { display: flex; align-items: center; gap: 16px; font-weight: 550; color: #524f47; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .legend { display: flex; align-items: center; gap: 16px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #232323; display: inline-block; margin-right: 6px; vertical-align: middle; }
 </style>
 </head>
 <body>
-  <div class="card">
+  <div class="canvas">
     <div class="top">
       <div>
         <div class="brand-row">
-          <span class="mark">TAI</span>
-          <span class="kicker">Evolving Machines · Edition ${esc(ed.id)} · ${esc(ed.date || '')}</span>
+          <span class="stamp">TAI</span>
+          <span class="ed">${esc(ed.id)} · ${esc(ed.date || '')}</span>
+          <span class="ed">Evolving Machines</span>
         </div>
-        <h1>Trajectory Analysis Index</h1>
-        <p class="sub">Three-track benchmark for AI agent trajectory auditing: Decision Models, Fixed-Harness LLMs &amp; Open Agents.</p>
+        <h1>Trajectory Analysis <mark>Index</mark></h1>
+        <p class="sub">Blind evaluation of AI trajectory auditors · Decision Models vs. LLMs vs. Agents</p>
       </div>
-      <div class="stats">
-        <div class="stat"><div class="stat-k">Entrants</div><div class="stat-v">${systems.length}</div></div>
-        <div class="stat"><div class="stat-k">Private Core</div><div class="stat-v">${privCount}</div></div>
-        <div class="stat"><div class="stat-k">Long-Horizon</div><div class="stat-v">${lhCount}</div></div>
+      <div class="kpis">
+        <div class="kpi y">
+          <div class="kpi-k">#1 Leader</div>
+          <div class="kpi-v">${leader ? (leader.scores?.full ?? 0).toFixed(1) : '—'}</div>
+          <div class="kpi-s">${leader ? esc(shortName(leader.name, 16)) : '—'}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-k">Systems</div>
+          <div class="kpi-v">${systems.length}</div>
+          <div class="kpi-s">3 Tracks</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-k">Blind Traces</div>
+          <div class="kpi-v">${privCount + lhCount}</div>
+          <div class="kpi-s">${privCount} Core · ${lhCount} LH</div>
+        </div>
       </div>
     </div>
 
     <div class="grid">
-      <div class="box">
-        <div class="box-title"><span>Core Horizon Leaders (≤128K · 5 Pillars)</span><span style="font-family:JetBrains Mono,monospace">60/40 Split</span></div>
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>System</th>
-              <th>Track</th>
-              <th class="num">Full</th>
-              <th class="num">$/100</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
+      <div class="card">
+        <div class="card-head">
+          <span>Core Leaderboard (≤128K · 5 Pillars)</span>
+          <span class="pill">60% Same · 40% Unseen</span>
+        </div>
+        <div class="card-body">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>System</th>
+                <th>Trk</th>
+                <th class="num">Full</th>
+                <th class="num">$/100</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="box">
-        <div class="box-title"><span>Pareto Frontier (Score vs. Cost)</span><span style="font-family:JetBrains Mono,monospace">Upper-Left = Better</span></div>
-        ${buildParetoSvg(systems)}
+      <div class="card">
+        <div class="card-head">
+          <span>Pareto Frontier (Score vs. Cost)</span>
+          <span class="pill">↖ Upper-Left Wins</span>
+        </div>
+        <div class="card-body" style="justify-content:center">
+          ${buildParetoSvg(systems)}
+        </div>
       </div>
     </div>
 
     <div class="foot">
       <div class="legend">
-        <span><span class="dot" style="background:#0f766e"></span>Track A · Decision Models</span>
-        <span><span class="dot" style="background:#1d4ed8"></span>Track B · Fixed-Harness LLMs</span>
-        <span><span class="dot" style="background:#c2410c"></span>Track C · Open Agents</span>
+        <span><span class="dot" style="background:#0F8A5F"></span>Decision Models</span>
+        <span><span class="dot" style="background:#2563EB"></span>Fixed-Harness LLMs</span>
+        <span><span class="dot" style="background:#E85D04"></span>Open Agents</span>
       </div>
-      <div style="font-family:JetBrains Mono,monospace">Public Dev Weight: 0% · Equated via Stock Anchors</div>
+      <div style="font-family:IBM Plex Mono,monospace;font-size:12px;color:#55524B">Public Dev: 0% · Equated via Stock Anchors</div>
     </div>
   </div>
 </body>
@@ -330,7 +407,10 @@ async function main() {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
 
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({
+    headless: true,
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--no-zygote', '--single-process', '--num-raster-threads=1', '--disable-audio-output'],
+  });
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
     await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load' });

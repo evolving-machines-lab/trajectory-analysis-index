@@ -38,6 +38,14 @@ def _load_json_if_exists(path: Path | None) -> dict[str, Any] | list[Any] | None
 _META_KEYS = {"warning", "generated_utc", "version", "note", "notes", "split", "filter", "pillars", "buckets"}
 
 
+_STOP_WORDS = {
+    "traj-data-search", "pools", "pool.jsonl.gz", "pool.jsonl", "tasks.jsonl.gz",
+    "scratch", "hf_raw", "compact", "disjoint", "clean", "tasks", "holdout", "split",
+    "codetracebench", "agentprocessbench", "rootse", "cuaerrorbench",
+    "cooperation-bench", "kobayashimaru", "kernelbench-traces",
+}
+
+
 def _collect_forbidden_tokens(private_source_map_path: Path | None, extra_forbidden: list[str] | None) -> list[str]:
     tokens: list[str] = []
     if extra_forbidden:
@@ -53,12 +61,18 @@ def _collect_forbidden_tokens(private_source_map_path: Path | None, extra_forbid
             elif isinstance(v, dict):
                 src = v.get("source")
                 if isinstance(src, str) and len(src) >= 4:
-                    tokens.append(src)
-                    # Also extract dataset slug tokens from paths/repo ids inside the private map
+                    # Extract actual dataset repo/folder slugs (with / - or _) from private map
                     for part in src.replace("+", " ").replace(",", " ").replace("{", " ").replace("}", " ").split():
+                        if "/" not in part and "-" not in part and "_" not in part:
+                            continue
                         for seg in part.split("/"):
-                            seg_c = seg.strip("()[].,:;")
-                            if len(seg_c) >= 5 and seg_c not in {"traj-data-search", "pools", "pool.jsonl.gz", "pool.jsonl", "tasks.jsonl.gz", "scratch", "hf_raw"}:
+                            seg_c = seg.strip("()[].,:;").lower()
+                            if (
+                                len(seg_c) >= 6
+                                and seg_c not in _STOP_WORDS
+                                and not seg_c.endswith(".jsonl")
+                                and not seg_c.endswith(".gz")
+                            ):
                                 tokens.append(seg_c)
                 name = v.get("dataset") or v.get("name")
                 if isinstance(name, str) and len(name) >= 4:

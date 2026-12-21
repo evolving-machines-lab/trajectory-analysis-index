@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Submit a System — Trajectory Analysis Index v0.1</title>
-  <meta name="description" content="Submission guide for Track A Decision Models, Track B Fixed-Harness LLMs, and Track C Open Agents on the Trajectory Analysis Index." />
+  <meta name="description" content="Submit Track A Decision Models, Track B Fixed-Harness LLMs, or Track C Open Agents to TAI v0.1." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
   <script>
     (function () {
@@ -20,328 +20,298 @@
   </script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="brand-group">
-        <a class="brand-link" href="./index.html">
-          <span class="brand-mark" aria-hidden="true">TAI</span>
-          <span>Trajectory Analysis Index <span class="mono" style="font-weight:500;color:var(--ink-muted)">v0.1</span></span>
+  <!-- Centered Floating Pill Navigation -->
+  <div class="nav-shell">
+    <header class="floating-nav">
+      <a class="nav-brand" href="./index.html" aria-label="Trajectory Analysis Index Home">
+        <span class="brand-stamp">TAI</span>
+        <span>v0.1</span>
+      </a>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-pill" href="./index.html">Leaderboard</a>
+        <a class="nav-pill" href="./methodology.html">Methodology</a>
+        <a class="nav-pill active" href="./submit.html">Submit</a>
+      </nav>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <div class="nav-actions">
+        <a class="icon-pill" href="https://github.com/evolving-machines-lab/trajectory-analysis-index" target="_blank" rel="noopener noreferrer" title="GitHub Repository">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>GitHub</span>
         </a>
-        <span class="edition-pill">v0.1 · Open Submissions</span>
+        <a class="icon-pill" href="https://huggingface.co/datasets/evolving-machines/trajectory-analysis-index-dev" target="_blank" rel="noopener noreferrer" title="Public Dev Dataset">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          <span>Public Dev</span>
+        </a>
+        <button class="icon-pill icon-only" id="theme-toggle" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+          <svg id="icon-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg id="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
       </div>
-
-      <div class="header-nav-group">
-        <nav class="main-nav" aria-label="Primary">
-          <a class="nav-link" href="./index.html">Leaderboard</a>
-          <a class="nav-link" href="./methodology.html">Methodology</a>
-          <a class="nav-link active" href="./submit.html">Submit</a>
-        </nav>
-
-        <div class="header-actions">
-          <a class="ext-badge" href="https://github.com/evolving-machines/trajectory-analysis-index" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a class="ext-badge" href="https://huggingface.co/datasets/evolving-machines/trajectory-analysis-index-dev" target="_blank" rel="noopener noreferrer">Public Dev</a>
-          <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
-            <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-            <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
+    </header>
+  </div>
 
   <main class="page-main">
-    <div class="container prose-layout">
-      <div class="hero-copy" style="margin-bottom:22px">
-        <div class="hero-kicker">Evaluation Submission Guide · tai-eval</div>
-        <h1 class="hero-title">Submit a System to TAI v0.1</h1>
-        <p class="hero-subtitle">
-          Every submission first passes 100% schema validation on the Public Dev suite (0% rank weight) before maintainers run the blind Private Same (60%) and Private Unseen (40%) splits. Choose your track below.
-        </p>
-      </div>
+    <div class="container container-narrow">
+      <section class="hero-block">
+        <div class="hero-title-row">
+          <h1 class="hero-title">Submit a <mark>System</mark></h1>
+          <span class="edition-tag">tai-eval · v0.1</span>
+        </div>
+        <p class="hero-tagline">Validate locally on Public Dev (0% weight), then open a PR for blind private scoring.</p>
+      </section>
 
       <!-- Track Selector Tabs -->
       <div class="submit-tabs" role="tablist" aria-label="Submission Track">
         <button class="submit-tab-btn active" type="button" role="tab" aria-selected="true" data-track="A" id="sub-tab-a">
-          <span class="track-pill track-A">Track A</span>
+          <span class="track-badge track-A">Track A</span>
           <span class="submit-tab-title">Decision Models</span>
-          <span class="submit-tab-desc">Open weights (1&times; GPU / HF Job) or native scoring API</span>
+          <span class="submit-tab-desc">1× GPU / HF Job or native scoring API</span>
         </button>
         <button class="submit-tab-btn" type="button" role="tab" aria-selected="false" data-track="B" id="sub-tab-b">
-          <span class="track-pill track-B">Track B</span>
+          <span class="track-badge track-B">Track B</span>
           <span class="submit-tab-title">Fixed-Harness LLMs</span>
-          <span class="submit-tab-desc">Frozen reference harness + spend-capped BYOK key</span>
+          <span class="submit-tab-desc">Frozen harness + spend-capped BYOK</span>
         </button>
         <button class="submit-tab-btn" type="button" role="tab" aria-selected="false" data-track="C" id="sub-tab-c">
-          <span class="track-pill track-C">Track C</span>
+          <span class="track-badge track-C">Track C</span>
           <span class="submit-tab-title">Open Agents</span>
-          <span class="submit-tab-desc">Zero-retention HTTPS endpoint or Docker + BYOK</span>
+          <span class="submit-tab-desc">Zero-retention HTTPS or Docker + BYOK</span>
         </button>
       </div>
 
-      <!-- ==================== TRACK A PANEL ==================== -->
-      <section class="section-card" id="panel-track-A" role="tabpanel" aria-labelledby="sub-tab-a">
-        <div class="section-kicker">Track A · Decision Models</div>
-        <h2>Prefill, Reward, NLI &amp; Native Trajectory Classifiers</h2>
-        <p>
-          Designed for dedicated trajectory analysis models evaluated in a single forward pass without multi-step agent loops.
-          Open-weight submissions are executed reproducibly by maintainers on 1&times; GPU (or via Hugging Face Jobs); hosted Decision Model APIs run via spend-capped BYOK or endpoint credentials.
-        </p>
+      <div class="stack-grid">
+        <!-- ==================== TRACK A PANEL ==================== -->
+        <section class="visual-card" id="panel-track-A" role="tabpanel" aria-labelledby="sub-tab-a">
+          <div class="card-kicker-row">
+            <h2 class="card-title"><span class="num-stamp">A</span>Decision Models</h2>
+            <span class="head-badge">Single-pass prefill · 0.3s–1.3s</span>
+          </div>
 
-        <div class="steps-strip">
-          <div class="step-card">
-            <div class="step-num">STEP 01</div>
-            <div class="step-title">Run Public Dev Locally or on HF Jobs</div>
-            <p>Install <span class="mono">tai-eval</span> and verify 100% coverage &amp; calibrated probabilities on Public Dev.</p>
+          <div class="steps-strip">
+            <div class="step-card">
+              <span class="step-num">STEP 01</span>
+              <span class="step-title">Run Public Dev</span>
+              <p class="step-sub">Verify 100% schema &amp; probabilities locally.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 02</span>
+              <span class="step-title">Open Manifest PR</span>
+              <p class="step-sub">Attach validated <span class="mono">public_dev.jsonl</span>.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 03</span>
+              <span class="step-title">Blind Private Run</span>
+              <p class="step-sub">Maintainer runs 1× GPU / HF Job or API.</p>
+            </div>
           </div>
-          <div class="step-card">
-            <div class="step-num">STEP 02</div>
-            <div class="step-title">Attach Public Dev <span class="mono">results.jsonl</span></div>
-            <p>Open a PR adding your model manifest and validated Public Dev output artifact.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">STEP 03</div>
-            <div class="step-title">Blind Private Evaluation</div>
-            <p>Maintainers run open weights on 1&times; GPU (or invoke your spend-capped API) and publish equated scores.</p>
-          </div>
-        </div>
 
-        <h3>1. Install <span class="mono">tai-eval</span> &amp; Run on Public Dev</h3>
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash · local run (Track A)</span>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
-          </div>
-          <pre><code>pip install -e .
-tai eval \
-  --track A \
-  --adapter decision-model \
+          <div class="code-block">
+            <div class="code-header">
+              <span>bash · 1. local Public Dev eval (Track A)</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>pip install -e .
+tai eval --track A --adapter decision-model \
   --model-id your-org/your-decision-model-4b \
   --suite public_suites/public_dev.jsonl.gz \
-  --out results/your-decision-model/public_dev.jsonl \
-  --max-run-usd 5.00
-
-tai score --suite public_suites/public_dev.jsonl.gz --results results/your-decision-model/public_dev.jsonl</code></pre>
-        </div>
-
-        <h3>2. Optional: Execute on Hugging Face Jobs (<span class="mono">hf-job</span>)</h3>
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash · HF Job 1× GPU run</span>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
+  --out results/your-model/public_dev.jsonl --max-run-usd 5.00
+tai score --suite public_suites/public_dev.jsonl.gz --results results/your-model/public_dev.jsonl</code></pre>
           </div>
-          <pre><code>hf jobs run --flavor a10g-large \
-  --env HF_TOKEN=$HF_TOKEN \
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>bash · 2. optional HF Jobs 1× GPU run</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>hf jobs run --flavor a10g-large --env HF_TOKEN=$HF_TOKEN \
   ghcr.io/evolving-machines/tai-eval:v0.1 \
   "tai eval --track A --adapter hf-local --model-id your-org/your-decision-model-4b \
    --suite hf://datasets/evolving-machines/trajectory-analysis-index-dev/public_dev.jsonl.gz \
    --out /output/public_dev.jsonl"</code></pre>
-        </div>
-
-        <h3>3. Open a Submission PR</h3>
-        <div class="code-block">
-          <div class="code-header">
-            <span>json · submissions/your-decision-model.json</span>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
           </div>
-          <pre><code>{
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>json · 3. submissions/your-decision-model.json</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>{
   "system_id": "your-decision-model-4b",
   "name": "Your Decision Model 4B",
   "org": "Your Org",
   "track": "A",
   "open_weights": true,
   "base_model": "your-org/your-decision-model-4b",
-  "harness": "Native logprob head",
-  "repo_url": "https://huggingface.co/your-org/your-decision-model-4b",
-  "public_dev_results": "submissions/results/your-decision-model-4b.public_dev.jsonl",
-  "training_overlap_disclosure": "none"
+  "harness": "Native /v1/systemone",
+  "public_dev_results": "submissions/results/your-decision-model-4b.public_dev.jsonl"
 }</code></pre>
-        </div>
-      </section>
-
-      <!-- ==================== TRACK B PANEL ==================== -->
-      <section class="section-card hidden" id="panel-track-B" role="tabpanel" aria-labelledby="sub-tab-b">
-        <div class="section-kicker">Track B · Fixed-Harness LLMs</div>
-        <h2>Canonical Single-Pass LLM Evaluation with Spend-Capped BYOK</h2>
-        <p>
-          Track B freezes the prompt template, trajectory serialization, and structured JSON parser (<span class="mono">tai-v0.1</span>) so differences reflect base model reasoning and calibration rather than prompt engineering.
-          Private runs use a submitter-supplied single-use spend-capped key guarded by hard runner circuit breakers (<span class="mono">--max-run-usd</span>).
-        </p>
-
-        <div class="steps-strip">
-          <div class="step-card">
-            <div class="step-num">STEP 01</div>
-            <div class="step-title">Run Frozen Harness on Public Dev</div>
-            <p>Validate tool/JSON parsing, token budget, and cost estimate locally against Public Dev.</p>
           </div>
-          <div class="step-card">
-            <div class="step-num">STEP 02</div>
-            <div class="step-title">Mint Spend-Capped Virtual Key</div>
-            <p>Create a single-use OpenRouter, provider, or LiteLLM virtual key capped to your target budget.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">STEP 03</div>
-            <div class="step-title">Submit PR + Secure Key Handoff</div>
-            <p>Runner executes private splits with hard <span class="mono">max_run_usd</span> circuit breakers and revokes/discards key after run.</p>
-          </div>
-        </div>
+        </section>
 
-        <h3>1. Evaluate Locally with the Frozen Reference Harness</h3>
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash · frozen harness Public Dev check</span>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
+        <!-- ==================== TRACK B PANEL ==================== -->
+        <section class="visual-card hidden" id="panel-track-B" role="tabpanel" aria-labelledby="sub-tab-b">
+          <div class="card-kicker-row">
+            <h2 class="card-title"><span class="num-stamp">B</span>Fixed-Harness LLMs</h2>
+            <span class="head-badge">Frozen tai-v0.1 · T=0.0</span>
           </div>
-          <pre><code>export OPENROUTER_API_KEY="sk-or-v1-your-capped-dev-key"
 
-tai eval \
-  --track B \
-  --adapter openrouter \
-  --model-id provider/your-llm-id \
+          <div class="steps-strip">
+            <div class="step-card">
+              <span class="step-num">STEP 01</span>
+              <span class="step-title">Run Frozen Harness</span>
+              <p class="step-sub">Validate JSON parsing &amp; cost on Public Dev.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 02</span>
+              <span class="step-title">Mint Capped Key</span>
+              <p class="step-sub">Single-use OpenRouter / virtual BYOK key.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 03</span>
+              <span class="step-title">PR + Secure Handoff</span>
+              <p class="step-sub">Hard <span class="mono">max_run_usd</span> breaker; key discarded.</p>
+            </div>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>bash · 1. frozen harness Public Dev check</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>export OPENROUTER_API_KEY="sk-or-v1-your-capped-dev-key"
+tai eval --track B --adapter openrouter --model-id provider/your-llm-id \
   --suite public_suites/public_dev.jsonl.gz \
-  --out results/your-llm/public_dev.jsonl \
-  --max-run-usd 10.00 \
-  --concurrency 8
-
+  --out results/your-llm/public_dev.jsonl --max-run-usd 10.00 --concurrency 8
 tai score --suite public_suites/public_dev.jsonl.gz --results results/your-llm/public_dev.jsonl</code></pre>
-        </div>
-
-        <h3>2. Submission Manifest (Private Run Config)</h3>
-        <div class="code-block">
-          <div class="code-header">
-            <span>json · submissions/your-llm-fh.json</span>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
           </div>
-          <pre><code>{
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>json · 2. submissions/your-llm-fh.json</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>{
   "system_id": "your-llm-fh",
   "name": "Your LLM (Fixed Harness)",
   "org": "Your Org",
   "track": "B",
   "open_weights": false,
   "base_model": "provider/your-llm-id",
-  "harness": "tai-v0.1 frozen single-pass",
-  "adapter": "openrouter",
+  "harness": "TAI Frozen Reference Harness v0.1",
   "max_run_usd": 25.00,
-  "byok_key_provider": "openrouter-virtual-key",
   "public_dev_results": "submissions/results/your-llm-fh.public_dev.jsonl"
 }</code></pre>
-        </div>
-
-        <div class="callout-box">
-          <strong>Never commit API keys to GitHub PRs.</strong> Reference your PR number in the encrypted maintainer intake form when sharing your single-use, spend-capped BYOK key.
-        </div>
-      </section>
-
-      <!-- ==================== TRACK C PANEL ==================== -->
-      <section class="section-card hidden" id="panel-track-C" role="tabpanel" aria-labelledby="sub-tab-c">
-        <div class="section-kicker">Track C · Open Agents</div>
-        <h2>Unrestricted Forensic Agents via <span class="mono">POST /v1/trajectory-eval</span></h2>
-        <p>
-          Bring any multi-step agent architecture — SQLite/FTS5 trace indexing, sub-agents, code sandboxes, or hybrid decision-model routers.
-          Implement the <span class="mono">tai.v1</span> HTTP contract (<span class="mono">ATIF-v1.8</span> / <span class="mono">OTLP</span>), pass 100% of Public Dev locally, and submit either a zero-retention HTTPS endpoint or a Docker + BYOK container.
-        </p>
-
-        <div class="steps-strip">
-          <div class="step-card">
-            <div class="step-num">STEP 01</div>
-            <div class="step-title">Clone <span class="mono">starter_agent/</span></div>
-            <p>Implement <span class="mono">POST /v1/trajectory-eval</span> adhering to <span class="mono">spec/openapi.yaml</span>.</p>
           </div>
-          <div class="step-card">
-            <div class="step-num">STEP 02</div>
-            <div class="step-title">Pass 100% Public Dev Locally</div>
-            <p>Run the local contract test suite and full Public Dev benchmark against your server.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">STEP 03</div>
-            <div class="step-title">Submit HTTPS Endpoint or Docker</div>
-            <p>Provide a zero-retention attested HTTPS endpoint (canary watermarked) or Docker + BYOK image.</p>
-          </div>
-        </div>
 
-        <h3>1. Clone Starter Agent &amp; Run Contract Self-Test</h3>
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash · starter_agent local server &amp; contract test</span>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
+          <div class="callout-strip">
+            <span>⚠</span>
+            <span>Never commit API keys to PRs — share your spend-capped BYOK key via the encrypted intake form.</span>
           </div>
-          <pre><code>git clone https://github.com/evolving-machines/trajectory-analysis-index.git
+        </section>
+
+        <!-- ==================== TRACK C PANEL ==================== -->
+        <section class="visual-card hidden" id="panel-track-C" role="tabpanel" aria-labelledby="sub-tab-c">
+          <div class="card-kicker-row">
+            <h2 class="card-title"><span class="num-stamp">C</span>Open Agents</h2>
+            <span class="head-badge">POST /v1/trajectory-eval</span>
+          </div>
+
+          <div class="steps-strip">
+            <div class="step-card">
+              <span class="step-num">STEP 01</span>
+              <span class="step-title">Clone starter_agent</span>
+              <p class="step-sub">Implement <span class="mono">POST /v1/trajectory-eval</span>.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 02</span>
+              <span class="step-title">Pass Contract + Dev</span>
+              <p class="step-sub">Run <span class="mono">test_local.py</span> &amp; Public Dev.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 03</span>
+              <span class="step-title">Endpoint or Docker</span>
+              <p class="step-sub">Zero-retention HTTPS or Docker + BYOK.</p>
+            </div>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>bash · 1. starter_agent server &amp; contract self-test</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>git clone https://github.com/evolving-machines-lab/trajectory-analysis-index.git
 cd trajectory-analysis-index
-
-# Start reference FastAPI server on :8000
 uvicorn starter_agent.server:app --host 127.0.0.1 --port 8000
-
-# In another terminal: verify schema &amp; ATIF-v1.8 / OTLP compliance
 python starter_agent/test_local.py --endpoint http://127.0.0.1:8000/v1/trajectory-eval</code></pre>
-        </div>
-
-        <h3>2. Run Full Public Dev Benchmark Against Your Agent</h3>
-        <div class="code-block">
-          <div class="code-header">
-            <span>bash · Public Dev verification (Track C)</span>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
           </div>
-          <pre><code>tai eval \
-  --track C \
-  --adapter http-endpoint \
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>bash · 2. full Public Dev verification</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>tai eval --track C --adapter http-endpoint \
   --endpoint http://127.0.0.1:8000/v1/trajectory-eval \
   --suite public_suites/public_dev.jsonl.gz \
-  --out results/my-open-agent/public_dev.jsonl \
-  --max-run-usd 30.00 \
-  --timeout-s 180
-
-tai score --suite public_suites/public_dev.jsonl.gz --results results/my-open-agent/public_dev.jsonl</code></pre>
-        </div>
-
-        <h3>3. Submit HTTPS Endpoint (Zero-Retention Attestation) or Docker Image</h3>
-        <div class="code-block">
-          <div class="code-header">
-            <span>json · submissions/my-open-agent.json</span>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
+  --out results/my-agent/public_dev.jsonl --max-run-usd 30.00 --timeout-s 180
+tai score --suite public_suites/public_dev.jsonl.gz --results results/my-agent/public_dev.jsonl</code></pre>
           </div>
-          <pre><code>{
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>json · 3. submissions/my-open-agent.json</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>{
   "system_id": "my-open-agent-v1",
   "name": "My Forensic Agent v1",
   "org": "Your Org",
   "track": "C",
-  "open_weights": false,
-  "base_model": "model-name",
-  "harness": "SQLite FTS5 + Recursive Verifier",
-  "deployment": {
-    "mode": "https_endpoint",
-    "endpoint_url": "https://eval.your-domain.example/v1/trajectory-eval",
-    "docker_image": null
-  },
-  "attestation": {
-    "zero_retention": true,
-    "no_training_on_eval_payloads": true,
-    "watermark_compliance": true
-  },
+  "deployment": { "mode": "https_endpoint", "endpoint_url": "https://eval.example/v1/trajectory-eval" },
+  "attestation": { "zero_retention": true, "no_training_on_eval_payloads": true },
   "public_dev_results": "submissions/results/my-open-agent-v1.public_dev.jsonl"
 }</code></pre>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      <!-- Shared Pre-Submission Checklist -->
-      <section class="section-card">
-        <div class="section-kicker">Pre-Submission Checklist</div>
-        <h2>Before Opening Your Pull Request</h2>
-        <ul>
-          <li><strong>100% Public Dev Schema Pass:</strong> All 4 question primitives (<span class="mono">noul</span>, <span class="mono">choice</span>, <span class="mono">locate_step</span>, <span class="mono">score</span>) validate cleanly with valid probabilities/confidence values in <span class="mono">[0, 1]</span>.</li>
-          <li><strong>Honest Usage Reporting:</strong> Return accurate <span class="mono">latency_ms</span>, <span class="mono">input_tokens</span>, <span class="mono">output_tokens</span>, <span class="mono">tool_calls</span>, and <span class="mono">cost_usd</span> so Pareto frontier placement is trustworthy.</li>
-          <li><strong>Training Overlap Disclosure:</strong> Disclose any known public agent-trace datasets in your training mix so maintainers can verify private bucket isolation automatically.</li>
-          <li><strong>Long-Horizon Opt-In:</strong> If your system handles 128K–2.5M token traces, set <span class="mono">"long_horizon_eligible": true</span> in your manifest to be scheduled on the forensic suite.</li>
-        </ul>
-      </section>
+        <!-- Compact Pre-Flight Checklist -->
+        <section class="visual-card">
+          <div class="card-kicker-row">
+            <h2 class="card-title"><span class="num-stamp">✓</span>Pre-Flight Checklist</h2>
+          </div>
+          <div class="four-grid">
+            <div class="mini-card">
+              <div class="mini-card-head"><span>100% Schema</span><span class="chip open">4 types</span></div>
+              <div class="mini-card-sub">Valid <span class="mono">noul</span>, <span class="mono">choice</span>, <span class="mono">locate_step</span>, <span class="mono">score</span> in [0, 1].</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-card-head"><span>Usage Telemetry</span><span class="chip">Pareto</span></div>
+              <div class="mini-card-sub">Report <span class="mono">latency_ms</span>, tokens, tool calls &amp; <span class="mono">cost_usd</span>.</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-card-head"><span>Overlap Disclosure</span><span class="chip anchor">Fair</span></div>
+              <div class="mini-card-sub">Declare public trace mix for automatic bucket isolation.</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-card-head"><span>Long-Horizon</span><span class="chip">2.5M</span></div>
+              <div class="mini-card-sub">Set <span class="mono">"long_horizon_eligible": true</span> for forensic suite.</div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div><strong>Trajectory Analysis Index</strong> · Maintained by Evolving Machines</div>
-      <div class="footer-links">
-        <a href="./index.html">Leaderboard</a>
-        <a href="./methodology.html">Methodology</a>
-        <a href="https://github.com/evolving-machines/trajectory-analysis-index" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <div class="container container-narrow">
+      <div class="footer-pill">
+        <span><strong>Trajectory Analysis Index</strong> · Evolving Machines</span>
+        <div class="footer-links">
+          <a href="./index.html">Leaderboard</a>
+          <a href="./methodology.html">Methodology</a>
+          <a href="https://github.com/evolving-machines-lab/trajectory-analysis-index" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
       </div>
     </div>
   </footer>
@@ -369,9 +339,7 @@ tai score --suite public_suites/public_dev.jsonl.gz --results results/my-open-ag
             btn.classList.toggle('active', active);
             btn.setAttribute('aria-selected', active ? 'true' : 'false');
           }
-          if (panel) {
-            panel.classList.toggle('hidden', !active);
-          }
+          if (panel) panel.classList.toggle('hidden', !active);
         });
       }
 
@@ -405,7 +373,6 @@ tai score --suite public_suites/public_dev.jsonl.gz --results results/my-open-ag
         else if (hash === '#track-c') selectTrack('C');
         else selectTrack('A');
 
-        // Copy-to-clipboard buttons
         document.querySelectorAll('[data-copy]').forEach(function (btn) {
           btn.addEventListener('click', async function () {
             var block = btn.closest('.code-block');
@@ -430,10 +397,10 @@ tai score --suite public_suites/public_dev.jsonl.gz --results results/my-open-ag
               setTimeout(function () {
                 btn.textContent = 'Copy';
                 btn.classList.remove('copied');
-              }, 1600);
+              }, 1500);
             } catch (e) {
               btn.textContent = 'Failed';
-              setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+              setTimeout(function () { btn.textContent = 'Copy'; }, 1200);
             }
           });
         });

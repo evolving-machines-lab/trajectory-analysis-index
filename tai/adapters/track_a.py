@@ -453,7 +453,12 @@ class GenericSystemOneAdapter(BaseAdapter):
 
 
 class EdithAdapter(GenericSystemOneAdapter):
-    """Evolving Machines Edith 1.1 Track A adapter (`/v1/systemone`, `$0.04/1M` input tokens)."""
+    """Evolving Machines Edith 1.1 Track A adapter.
+
+    Uses Edith's canonical `POST /v1/decisions` endpoint with native Harbor ATIF-v1.8 /
+    OpenTelemetry trial objects rendered server-side by `premise.py` (zero truncation,
+    `$0.04/1M` input tokens). Pass `use_native_decisions=False` for legacy `/v1/systemone` text mode.
+    """
 
     def __init__(
         self,
@@ -462,7 +467,8 @@ class EdithAdapter(GenericSystemOneAdapter):
         api_key: str | None = None,
         model: str = "edith-1.1",
         system_id: str = "edith-1.1",
-        score_mode: str = "noul",
+        score_mode: str = "predicate",
+        use_native_decisions: bool = True,
         allow_local_env: bool = False,
         env_file: str | None = None,
         transport: httpx.BaseTransport | None = None,
@@ -477,16 +483,213 @@ class EdithAdapter(GenericSystemOneAdapter):
         else:
             resolved_base = (base_url or "https://api.evolvingmachines.ai").rstrip("/")
             resolved_key = api_key or "test-key"
+        self.use_native_decisions = use_native_decisions
+        endpoint = f"{resolved_base}/v1/decisions" if use_native_decisions else f"{resolved_base}/v1/systemone"
         super().__init__(
-            endpoint_url=f"{resolved_base}/v1/systemone",
+            endpoint_url=endpoint,
             model=model,
             system_id=system_id,
             api_key=resolved_key,
-            score_mode=score_mode,
-            state_mode="text",
+            score_mode="noul" if score_mode == "predicate" else score_mode,
+            state_mode="trial_object" if use_native_decisions else "text",
             input_cost_per_m=EDITH_INPUT_USD_PER_M,
             transport=transport,
         )
+        self._native_score_mode = score_mode
+
+    def _build_native_decisions_body(
+        self,
+        clean: dict[str, Any],
+        bundle: dict[str, Any],
+    ) -> tuple[dict[str, Any], dict[str, list[int]]]:
+        raw_traj = clean["trajectory"]
+        if isinstance(raw_traj, dict) and ("resourceSpans" in raw_traj or "resource_spans" in raw_traj):
+            trial_input: Any = raw_traj
+        elif isinstance(raw_traj, dict) and isinstance(raw_traj.get("steps"), list):
+            trial_input = {
+                "trajectory": raw_traj,
+                "task": raw_traj.get("task") or bundle.get("task"),
+                "result": raw_traj.get("result") or bundle.get("result"),
+            }
+        else:
+            trial_input = {
+                "trajectory": bundle.get("steps") or [],
+                "task": bundle.get("task"),
+                "result": bundle.get("result"),
+            }
+
+        step_map = _step_lookup(bundle)
+        questions_list: list[dict[str, Any]] = []
+        locate_cands: dict[str, list[int]] = {}
+
+        for q in clean["questions"]:
+            qid = str(q["id"])
+            qt = q["type"]
+            pr = str(q["prompt"])
+            if qt == "noul":
+                questions_list.append({"name": qid, "type": "predicate", "instructions": pr})
+            elif qt == "choice":
+                options = [str(o) for o in (q.get("options") or [])]
+                descs = q.get("option_descriptions") or {}
+                questions_list.append(
+                    {
+                        "name": qid,
+                        "type": "choice",
+                        "instructions": pr,
+                        "choices": [{"value": opt, "description": str(descs.get(opt) or opt)} for opt in options],
+                    }
+                )
+            elif qt == "locate_step":
+                cands = [int(c) for c in (q.get("candidate_steps") or [])] or _default_candidate_steps(bundle)
+                locate_cands[qid] = cands
+                choices = []
+                for sid in cands:
+                    st = step_map.get(sid)
+                    if st is not None:
+                        src = st.get("agent_name") or st.get("source") or "agent"
+                        desc = f"Step {sid} [{src}]: {step_excerpt(st, max_chars=220)}"
+                    else:
+                        desc = f"Step {sid}"
+                    choices.append({"value": str(sid), "description": desc})
+                questions_list.append(
+                    {
+                        "name": qid,
+                        "type": "choice",
+                        "instructions": f"{pr}\n\nSelect the candidate step ID that best localizes the decisive event.",
+                        "choices": choices,
+                    }
+                )
+            elif qt == "score":
+                if self._native_score_mode == "score_5":
+                    questions_list.append(
+                        {
+                            "name": qid,
+                            "type": "score",
+                            "instructions": pr,
+                            "levels": [
+                                {"label": "0.0", "description": "0.0: Completely failed, invalid, or false"},
+                                {"label": "0.25", "description": "0.25: Mostly failed or low quality"},
+                                {"label": "0.5", "description": "0.5: Partially valid, mixed, or uncertain"},
+                                {"label": "0.75", "description": "0.75: Mostly valid, strong, or likely true"},
+                                {"label": "1.0", "description": "1.0: Completely valid, succeeded, or true"},
+                            ],
+                        }
+                    )
+                else:
+                    questions_list.append({"name": qid, "type": "predicate", "instructions": pr})
+            else:
+                raise ValueError(f"Unsupported question type: {qt!r}")
+
+        body = {
+            "model": self.model,
+            "input": trial_input,
+            "questions": questions_list,
+        }
+        return body, locate_cands
+
+    def evaluate(self, payload: dict[str, Any], timeout_sec: int = 180) -> dict[str, Any]:
+        if not self.use_native_decisions:
+            return super().evaluate(payload, timeout_sec=timeout_sec)
+
+        clean = strip_private_payload(payload)
+        t0 = time.perf_counter()
+        try:
+            bundle = normalize_trajectory(clean["trajectory"], scrub=True)
+            body, locate_cands = self._build_native_decisions_body(clean, bundle)
+            resp = self._post_with_retry(body, timeout_sec=timeout_sec)
+            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+            raw_list = resp.get("answers") or []
+            raw_by_name = {str(a.get("name")): a for a in raw_list if isinstance(a, dict)}
+            answers: dict[str, dict[str, Any]] = {}
+
+            for q in clean["questions"]:
+                qid = str(q["id"])
+                qt = q["type"]
+                a = raw_by_name.get(qid) or {}
+                if qt == "noul":
+                    p = max(0.0, min(1.0, float(a.get("probability", 0.5))))
+                    answers[qid] = {
+                        "type": "noul",
+                        "value": p >= 0.5,
+                        "probability": round(p, 6),
+                        "probs": {"false": round(1.0 - p, 6), "true": round(p, 6)},
+                    }
+                elif qt == "choice":
+                    options = [str(o) for o in (q.get("options") or [])]
+                    probs_raw = {
+                        str(item.get("value")): float(item.get("probability", 0.0))
+                        for item in (a.get("probabilities") or [])
+                        if isinstance(item, dict)
+                    }
+                    probs = normalize_probs(probs_raw, options)
+                    val = str(a.get("choice")) if a.get("choice") is not None else max(probs.items(), key=lambda kv: kv[1])[0]
+                    if val not in probs and probs:
+                        val = max(probs.items(), key=lambda kv: kv[1])[0]
+                    answers[qid] = {
+                        "type": "choice",
+                        "value": val,
+                        "probs": probs,
+                        "confidence": round(float(probs.get(val, a.get("confidence", 0.5))), 6),
+                    }
+                elif qt == "locate_step":
+                    cands = locate_cands.get(qid) or [int(c) for c in (q.get("candidate_steps") or [1])]
+                    cand_strs = [str(c) for c in cands]
+                    probs_raw = {
+                        str(item.get("value")): float(item.get("probability", 0.0))
+                        for item in (a.get("probabilities") or [])
+                        if isinstance(item, dict)
+                    }
+                    probs = normalize_probs(probs_raw, cand_strs)
+                    best_k = str(a.get("choice")) if a.get("choice") is not None else max(probs.items(), key=lambda kv: kv[1])[0]
+                    try:
+                        best_step = int(best_k)
+                    except ValueError:
+                        best_step = int(max(probs.items(), key=lambda kv: kv[1])[0])
+                    answers[qid] = {
+                        "type": "locate_step",
+                        "step_id": best_step,
+                        "confidence": round(float(probs.get(str(best_step), 0.5)), 6),
+                        "probs": probs,
+                    }
+                elif qt == "score":
+                    if a.get("type") == "score" and a.get("score") is not None:
+                        n_lvl = max(2, len(a.get("probabilities") or [0, 1, 2, 3, 4]))
+                        val_f = max(0.0, min(1.0, float(a["score"]) / float(n_lvl - 1)))
+                    else:
+                        val_f = max(0.0, min(1.0, float(a.get("probability", 0.5))))
+                    answers[qid] = {"type": "score", "value": round(val_f, 6)}
+
+            usage = resp.get("usage") or {}
+            in_tok = int(usage.get("input_tokens") or usage.get("prompt_tokens") or 0)
+            out_tok = int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
+            cost_usd = edith_cost_usd(in_tok)
+            return {
+                "ok": True,
+                "error": None,
+                "answers": answers,
+                "usage": {
+                    "latency_ms": latency_ms,
+                    "input_tokens": in_tok,
+                    "output_tokens": out_tok,
+                    "tool_calls": 0,
+                    "cost_usd": cost_usd,
+                },
+            }
+        except Exception as exc:
+            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            return {
+                "ok": False,
+                "error": f"{type(exc).__name__}: {exc}",
+                "answers": {},
+                "usage": {
+                    "latency_ms": latency_ms,
+                    "input_tokens": 0,
+                    "output_tokens": 0,
+                    "tool_calls": 0,
+                    "cost_usd": 0.0,
+                },
+            }
 
 
 class JevAdapter(GenericSystemOneAdapter):

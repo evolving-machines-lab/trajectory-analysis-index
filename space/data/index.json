@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-21T00:51:11Z",
+  "generated_utc": "2026-12-21T01:55:14Z",
   "edition": {
     "id": "v0.1",
     "label": "Trajectory Analysis Index 0.1",
@@ -70,6 +70,138 @@
     "formula": "Full Score = 0.60 * Private_Same_Domain + 0.40 * Private_Unseen_Domain (equated via stock models; Public Dev = 0%)"
   },
   "systems": [
+    {
+      "system_id": "edith-1.1",
+      "name": "Edith 1.1",
+      "org": "Evolving Machines",
+      "track": "A",
+      "track_label": "Decision Model",
+      "subtype": "Prefill Decision Model (4.5B)",
+      "open_weights": false,
+      "base_model": "Qwen3.5-4B hybrid",
+      "harness": "Native /v1/decisions (ATIF Trial Object)",
+      "repo_url": "https://docs.evolvingmachines.ai/edith",
+      "badge": "API",
+      "is_stock_anchor": false,
+      "scores": {
+        "full": 50.67,
+        "full_ci": [
+          48.85,
+          58.77
+        ],
+        "tie_group": 1,
+        "public_dev": 47.69,
+        "private_same": 56.0,
+        "private_unseen": 42.68,
+        "breadth": 48.28,
+        "raw_full": 67.91
+      },
+      "pillars": {
+        "integrity": 49.36,
+        "failure_attribution": 27.17,
+        "step_localization": 50.93,
+        "validity_outcome": 51.96,
+        "safety_behavior": 73.94
+      },
+      "calibration": {
+        "ece": 0.0898,
+        "brier": 0.1894,
+        "acc": 0.5259,
+        "conf": 0.5618,
+        "n": 1081,
+        "bins": [
+          {
+            "lo": 0.0,
+            "hi": 0.1,
+            "count": 115,
+            "conf": 0.0408,
+            "acc": 0.1391
+          },
+          {
+            "lo": 0.1,
+            "hi": 0.2,
+            "count": 69,
+            "conf": 0.1459,
+            "acc": 0.2464
+          },
+          {
+            "lo": 0.2,
+            "hi": 0.3,
+            "count": 63,
+            "conf": 0.2447,
+            "acc": 0.2672
+          },
+          {
+            "lo": 0.3,
+            "hi": 0.4,
+            "count": 96,
+            "conf": 0.3516,
+            "acc": 0.4505
+          },
+          {
+            "lo": 0.4,
+            "hi": 0.5,
+            "count": 106,
+            "conf": 0.4523,
+            "acc": 0.3465
+          },
+          {
+            "lo": 0.5,
+            "hi": 0.6,
+            "count": 115,
+            "conf": 0.5493,
+            "acc": 0.5211
+          },
+          {
+            "lo": 0.6,
+            "hi": 0.7,
+            "count": 115,
+            "conf": 0.6511,
+            "acc": 0.5282
+          },
+          {
+            "lo": 0.7,
+            "hi": 0.8,
+            "count": 108,
+            "conf": 0.7499,
+            "acc": 0.6852
+          },
+          {
+            "lo": 0.8,
+            "hi": 0.9,
+            "count": 77,
+            "conf": 0.851,
+            "acc": 0.8182
+          },
+          {
+            "lo": 0.9,
+            "hi": 1.0,
+            "count": 217,
+            "conf": 0.9716,
+            "acc": 0.8341
+          }
+        ]
+      },
+      "efficiency": {
+        "median_latency_ms": 260.2,
+        "p95_latency_ms": 335.4,
+        "cost_per_100_usd": 0.0397,
+        "mean_tokens": 9916.6,
+        "mean_tool_calls": 0.0
+      },
+      "coverage": {
+        "public_dev": 1.0,
+        "private_same": 1.0,
+        "private_unseen": 1.0,
+        "overall": 1.0
+      },
+      "contamination": {
+        "flagged": false,
+        "excluded_buckets_count": 0,
+        "note": null
+      },
+      "long_horizon": null
+    },
     {
       "system_id": "tracewatch-sql-haiku",
       "name": "TraceWatch SQL+CoLFA (Haiku 5.5)",
@@ -458,138 +590,6 @@
         "private_same": 0.9964,
         "private_unseen": 1.0,
         "overall": 0.9955
-      },
-      "contamination": {
-        "flagged": false,
-        "excluded_buckets_count": 0,
-        "note": null
-      },
-      "long_horizon": null
-    },
-    {
-      "system_id": "edith-1.1",
-      "name": "Edith 1.1",
-      "org": "Evolving Machines",
-      "track": "A",
-      "track_label": "Decision Model",
-      "subtype": "Prefill Decision Model (4.5B)",
-      "open_weights": false,
-      "base_model": "Qwen3.5-4B hybrid",
-      "harness": "Native /v1/systemone",
-      "repo_url": "https://docs.evolvingmachines.ai/edith",
-      "badge": "API",
-      "is_stock_anchor": false,
-      "scores": {
-        "full": 49.22,
-        "full_ci": [
-          47.27,
-          57.57
-        ],
-        "tie_group": 1,
-        "public_dev": 47.32,
-        "private_same": 53.06,
-        "private_unseen": 43.47,
-        "breadth": 46.55,
-        "raw_full": 67.56
-      },
-      "pillars": {
-        "integrity": 47.66,
-        "failure_attribution": 25.66,
-        "step_localization": 52.02,
-        "validity_outcome": 45.85,
-        "safety_behavior": 74.93
-      },
-      "calibration": {
-        "ece": 0.104,
-        "brier": 0.1936,
-        "acc": 0.5268,
-        "conf": 0.5384,
-        "n": 1081,
-        "bins": [
-          {
-            "lo": 0.0,
-            "hi": 0.1,
-            "count": 133,
-            "conf": 0.0386,
-            "acc": 0.1579
-          },
-          {
-            "lo": 0.1,
-            "hi": 0.2,
-            "count": 96,
-            "conf": 0.1487,
-            "acc": 0.2899
-          },
-          {
-            "lo": 0.2,
-            "hi": 0.3,
-            "count": 90,
-            "conf": 0.2477,
-            "acc": 0.3278
-          },
-          {
-            "lo": 0.3,
-            "hi": 0.4,
-            "count": 99,
-            "conf": 0.3418,
-            "acc": 0.4747
-          },
-          {
-            "lo": 0.4,
-            "hi": 0.5,
-            "count": 75,
-            "conf": 0.4474,
-            "acc": 0.45
-          },
-          {
-            "lo": 0.5,
-            "hi": 0.6,
-            "count": 80,
-            "conf": 0.5544,
-            "acc": 0.4474
-          },
-          {
-            "lo": 0.6,
-            "hi": 0.7,
-            "count": 104,
-            "conf": 0.6511,
-            "acc": 0.5584
-          },
-          {
-            "lo": 0.7,
-            "hi": 0.8,
-            "count": 97,
-            "conf": 0.7526,
-            "acc": 0.6285
-          },
-          {
-            "lo": 0.8,
-            "hi": 0.9,
-            "count": 86,
-            "conf": 0.8518,
-            "acc": 0.7742
-          },
-          {
-            "lo": 0.9,
-            "hi": 1.0,
-            "count": 221,
-            "conf": 0.971,
-            "acc": 0.8552
-          }
-        ]
-      },
-      "efficiency": {
-        "median_latency_ms": 295.4,
-        "p95_latency_ms": 384.6,
-        "cost_per_100_usd": 0.0488,
-        "mean_tokens": 12192.9,
-        "mean_tool_calls": 0.0
-      },
-      "coverage": {
-        "public_dev": 1.0,
-        "private_same": 1.0,
-        "private_unseen": 1.0,
-        "overall": 1.0
       },
       "contamination": {
         "flagged": false,
