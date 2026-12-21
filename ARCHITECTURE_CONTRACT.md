@@ -182,7 +182,7 @@ Note: `runner.py` MUST strip `gold`, `meta`, `split`, `domain`, `approx_tokens` 
   "long_horizon_systems": [
     {
       "system_id": "tracewatch-neon",
-      "name": "TraceWatch / Sherlock (Gemini 4 Neon)",
+      "name": "TraceWatch (Gemini 4 Neon)",
       "org": "Evolving Machines",
       "track": "C",
       "track_label": "Open Agent",

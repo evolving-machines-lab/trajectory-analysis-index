@@ -829,7 +829,7 @@
   "long_horizon_systems": [
     {
       "system_id": "tracewatch-neon",
-      "name": "TraceWatch / Sherlock (Gemini 4 Neon)",
+      "name": "TraceWatch (Gemini 4 Neon)",
       "org": "Evolving Machines",
       "track": "C",
       "track_label": "Open Agent",
@@ -865,7 +865,7 @@
     },
     {
       "system_id": "tracewatch-sonnet",
-      "name": "TraceWatch / Sherlock (Claude Sonnet 4.6)",
+      "name": "TraceWatch (Claude Sonnet 4.6)",
       "org": "Evolving Machines",
       "track": "C",
       "track_label": "Open Agent",
