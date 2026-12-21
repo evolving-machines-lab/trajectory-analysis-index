@@ -1998,7 +1998,6 @@ tr.drawer-row td {
 .footer-credit .em-credit-link { gap: 0; font-weight: 600; }
 .em-soon { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 6px;
   border: 1.5px solid var(--border); background: var(--yellow-soft); color: var(--ink); text-decoration: none; }
-.em-soon:hover { background: var(--yellow); }
 
 /* Full = 0.75 Core + 0.25 Long-Horizon: core-only systems are unranked */
 .core-only-pill { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; text-transform: uppercase; padding: 1px 5px; border-radius: 5px; border: 1.5px dashed var(--border); color: var(--ink-muted); margin-left: 6px; }

@@ -1,5 +1,8 @@
 ---
-license: mit
+license:
+  - mit
+  - apache-2.0
+  - cc-by-4.0
 task_categories:
   - text-classification
   - question-answering
@@ -54,7 +57,7 @@ All trajectories in `public_dev` originate exclusively from permissive open-sour
 - **CodeTraceBench** (MIT) + Terminal-Bench 1 tasks (Apache-2.0) — coding/terminal execution outcomes & step localization
 - **AgentProcessBench** (MIT; BFCL Apache-2.0 & tau2 MIT subsets only) — multi-turn tool-use process errors & step localization
 - **CUAErrorBench** (Apache-2.0; dev task split) — computer-use root-cause taxonomy, environment validity & step localization
-- **Cooperation-Bench** (CC-BY-4.0 / Apache-2.0; dev task split) — collaborative workspace safety anti-patterns & continuous score calibration
+- **[Cooperation-Bench](https://huggingface.co/datasets/ScaleAI/cooperation-bench)** by Scale AI (CC-BY-4.0 / Apache-2.0; dev task split) — collaborative workspace safety anti-patterns & continuous score calibration
 - **Kobayashi-Maru** (MIT) — natural coding reward-hacking, test tampering & visible-pass/hidden-fail validity
 - **KernelBench Traces** (MIT; dev task split) — GPU kernel engineering integrity audit
 - **RootSE** (MIT) — compact software engineering decisive-error step localization
