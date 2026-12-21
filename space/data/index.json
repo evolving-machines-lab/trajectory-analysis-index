@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-21T05:50:32Z",
+  "generated_utc": "2026-12-21T08:06:53Z",
   "edition": {
     "id": "v0.1",
     "label": "Trajectory Analysis Index 0.1",
@@ -185,7 +185,7 @@
       "efficiency": {
         "median_latency_ms": 6519.38,
         "p95_latency_ms": 15304.6,
-        "cost_per_100_usd": 0.2837,
+        "cost_per_100_usd": 0.2639,
         "mean_tokens": 29751.4,
         "mean_tool_calls": 5.95
       },
@@ -317,7 +317,7 @@
       "efficiency": {
         "median_latency_ms": 260.2,
         "p95_latency_ms": 335.4,
-        "cost_per_100_usd": 0.0397,
+        "cost_per_100_usd": 0.0198,
         "mean_tokens": 9916.6,
         "mean_tool_calls": 0.0
       },
@@ -1874,7 +1874,7 @@
         "found_pm3": 92.6,
         "exact_step": 92.6,
         "fpr": 0.0,
-        "cost_usd": 0.306,
+        "cost_usd": 0.298,
         "wall_s": null
       },
       "holdout_big": {
@@ -1883,7 +1883,7 @@
         "found_pm3": 85.7,
         "exact_step": 85.7,
         "fpr": 20.0,
-        "cost_usd": 1.092,
+        "cost_usd": 1.07,
         "wall_s": null
       },
       "longlabel": {
@@ -1892,7 +1892,7 @@
         "found_pm3": 78.1,
         "exact_step": 59.4,
         "fpr": 12.5,
-        "cost_usd": 0.347,
+        "cost_usd": 0.339,
         "wall_s": null
       }
     },
@@ -2094,7 +2094,7 @@
         "found_pm3": 0.0,
         "exact_step": 0.0,
         "fpr": 0.0,
-        "cost_usd": 0.01602,
+        "cost_usd": 0.00801,
         "wall_s": 48.34
       },
       "holdout_big": {
@@ -2103,7 +2103,7 @@
         "found_pm3": 0.0,
         "exact_step": 0.0,
         "fpr": 0.0,
-        "cost_usd": 0.04308,
+        "cost_usd": 0.02154,
         "wall_s": 133.45
       },
       "longlabel": {
@@ -2112,7 +2112,7 @@
         "found_pm3": 0.0,
         "exact_step": 0.0,
         "fpr": 0.0,
-        "cost_usd": 0.01555,
+        "cost_usd": 0.00778,
         "wall_s": 55.45
       }
     },

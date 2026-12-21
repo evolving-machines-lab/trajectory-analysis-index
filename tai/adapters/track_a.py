@@ -457,7 +457,7 @@ class EdithAdapter(GenericSystemOneAdapter):
 
     Uses Edith's canonical `POST /v1/decisions` endpoint with native Harbor ATIF-v1.8 /
     OpenTelemetry trial objects rendered server-side by `premise.py` (zero truncation,
-    `$0.04/1M` input tokens). Pass `use_native_decisions=False` for legacy `/v1/systemone` text mode.
+    `$0.02/1M` input tokens). Pass `use_native_decisions=False` for legacy `/v1/systemone` text mode.
     """
 
     def __init__(

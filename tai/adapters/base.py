@@ -13,7 +13,7 @@ from typing import Any
 from tai import PRIVATE_STRIP_FIELDS, SCHEMA_VERSION
 from tai.schemas import AnswerOutput
 
-EDITH_INPUT_USD_PER_M = 0.04
+EDITH_INPUT_USD_PER_M = 0.02
 
 # Fallback per-1M-token pricing (input_usd_per_m, output_usd_per_m) when upstream does not return usage.cost.
 MODEL_PRICING_USD_PER_M: dict[str, tuple[float, float]] = {

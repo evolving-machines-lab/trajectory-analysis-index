@@ -153,8 +153,8 @@ def test_track_a_edith_sync_and_202_polling() -> None:
     assert res["answers"]["q_rc"]["value"] == "test_tampering"
     assert res["answers"]["q_loc"]["step_id"] == 3
     assert res["answers"]["q_val"]["value"] == 0.12
-    # Exact Edith pricing: 10,000 tokens * $0.04 / 1M = $0.0004
-    assert abs(res["usage"]["cost_usd"] - 0.0004) < 1e-9
+    # Exact Edith pricing: 10,000 tokens * $0.02 / 1M = $0.0002
+    assert abs(res["usage"]["cost_usd"] - 0.0002) < 1e-9
 
 
 def test_track_a_edith_native_decisions_atif_trial_object() -> None:
@@ -206,7 +206,7 @@ def test_track_a_edith_native_decisions_atif_trial_object() -> None:
     assert res["answers"]["q_rc"]["value"] == "test_tampering"
     assert res["answers"]["q_loc"]["step_id"] == 3
     assert res["answers"]["q_val"]["value"] == 0.14
-    assert abs(res["usage"]["cost_usd"] - 0.0004) < 1e-9
+    assert abs(res["usage"]["cost_usd"] - 0.0002) < 1e-9
 
 
 def test_track_a_jev_raven_and_generic_score5() -> None:
