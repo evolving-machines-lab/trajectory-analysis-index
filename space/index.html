@@ -997,7 +997,7 @@
         var fStep = fMax > 24 ? 10 : 5;
         for (var f = 0; f <= fHi; f += fStep) {
           var gx = X(f).toFixed(1);
-          parts.push('<line x1="' + gx + '" y1="' + pad.top + '" x2="' + gx + '" y2="' + (pad.top + plotH) + '" stroke="' + (f === 0 ? 'var(--chart-axis)' : 'var(--chart-grid)') + '" stroke-width="' + (f === 0 ? 1.4 : 1) + '"' + (f === 0 ? '' : ' stroke-dasharray="3,3"') + ' />');
+          parts.push('<line x1="' + gx + '" y1="' + pad.top + '" x2="' + gx + '" y2="' + (pad.top + plotH) + '" stroke="' + (f === 0 ? 'var(--chart-axis)' : 'var(--chart-grid)') + '" stroke-width="' + (f === 0 ? 2 : 1) + '"' + (f === 0 ? ' stroke-dasharray="0.1,5" stroke-linecap="round"' : ' stroke-dasharray="3,3"') + ' />');
           parts.push('<text x="' + gx + '" y="' + (pad.top + plotH + 17) + '" text-anchor="middle" class="svg-axis-text">' + f + '%</text>');
         }
         parts.push('<line x1="' + pad.left + '" y1="' + (pad.top + plotH) + '" x2="' + (W - pad.right) + '" y2="' + (pad.top + plotH) + '" stroke="var(--chart-axis)" stroke-width="2" />');
